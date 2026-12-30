@@ -1,0 +1,83 @@
+//@version=6
+// Webhook URL: https://quentrade.com/api/v1/signal_bots/webhooks
+// TradingView Alert Condition: Any alert() function call
+strategy(
+    title="Woodies CCI (Quentrade Webhook)",
+    shorttitle="Woodies CCI QT",
+    overlay=false,
+    pyramiding=0,
+    initial_capital=1000,
+    default_qty_type=strategy.percent_of_equity,
+    default_qty_value=95,
+    commission_type=strategy.commission.percent,
+    commission_value=0.05,
+    slippage=2,
+    timeframe="",
+    timeframe_gaps=true
+)
+
+cciTurboLength = input.int(title="CCI turbo length", defval=6, minval=3, maxval=14)
+cci14Length = input.int(title="CCI 14 length", defval=14, minval=7, maxval=20)
+
+qtBotId     = input.string("", "Quentrade bot_id", group="Quentrade Webhook")
+qtSecret    = input.string("", "Quentrade secret", group="Quentrade Webhook")
+qtAlertMode = input.string("custom", "Alert Mode", options=["custom", "strategy"], group="Quentrade Webhook")
+qtMarket    = input.string("futures", "market_type", options=["futures", "spot"], group="Quentrade Webhook")
+qtQuoteAmt  = input.float(10.0, "quote_amount", minval=0.1, group="Quentrade Webhook")
+qtOrderType = input.string("market", "order_type", options=["market", "limit"], group="Quentrade Webhook")
+qtLeverage  = input.int(3, "leverage", minval=1, maxval=125, group="Quentrade Webhook")
+
+f_qt_msg(string customAction, string tvAction, string orderId, bool isEntry) =>
+    string s = '{"bot_id":"' + qtBotId + '","secret":"' + qtSecret + '"'
+    if qtAlertMode == "strategy"
+        s += ',"action":"' + tvAction + '","pair":"' + syminfo.ticker + '","order_id":"' + orderId + '"'
+    else
+        s += ',"action":"' + customAction + '","pair":"' + syminfo.ticker + '","market_type":"' + qtMarket + '","order_type":"' + qtOrderType + '"'
+        if isEntry
+            s += ',"quote_amount":' + str.tostring(qtQuoteAmt, "#.########")
+            if qtOrderType == "limit"
+                s += ',"price":' + str.tostring(close)
+            if qtMarket == "futures"
+                s += ',"leverage":' + str.tostring(qtLeverage)
+    s + '}'
+
+source = close
+cciTurbo = ta.cci(source, cciTurboLength)
+cci14 = ta.cci(source, cci14Length)
+last5IsDown = cci14[5] < 0 and cci14[4] < 0 and cci14[3] < 0 and cci14[2] < 0 and cci14[1] < 0
+last5IsUp = cci14[5] > 0 and cci14[4] > 0 and cci14[3] > 0 and cci14[2] > 0 and cci14[1] > 0
+histogramColor = last5IsUp ? #009688 : last5IsDown ? #F44336 : cci14 < 0 ? #009688 : #F44336
+plot(cci14, title="CCI turbo histogram", color=histogramColor, style=plot.style_histogram)
+plot(cciTurbo, title="CCI turbo", color=#009688, style=plot.style_line)
+plot(cci14, title="CCI 14", color=#F44336, style=plot.style_line)
+hline(0, title="Zero line", color=#787B86, linestyle=hline.style_solid)
+hline(100, title="Hundred line", color=#787B86, linestyle=hline.style_dotted)
+hline(-100, title="Minus line", color=#787B86, linestyle=hline.style_dotted)
+
+bool ready    = barstate.isconfirmed and bar_index >= cci14Length + 5 and not na(cci14[1]) and not na(cciTurbo[1])
+bool longSig  = ready and cci14[1] <= 0.0 and cci14 > 0.0 and cciTurbo > 0.0
+bool shortSig = ready and cci14[1] >= 0.0 and cci14 < 0.0 and cciTurbo < 0.0
+
+if longSig
+    if strategy.position_size < 0
+        strategy.close("S")
+        alert(f_qt_msg("exit_short", "buy", "XS", false), alert.freq_once_per_bar_close)
+    if strategy.position_size <= 0
+        strategy.entry("L", strategy.long)
+        alert(f_qt_msg("entry_long", "buy", "L", true), alert.freq_once_per_bar_close)
+else if shortSig
+    if strategy.position_size > 0
+        strategy.close("L")
+        alert(f_qt_msg("exit_long", "sell", "XL", false), alert.freq_once_per_bar_close)
+    if qtMarket == "futures" and strategy.position_size >= 0
+        strategy.entry("S", strategy.short)
+        alert(f_qt_msg("entry_short", "sell", "S", true), alert.freq_once_per_bar_close)
+else if ready
+    bool hookExitL = last5IsUp and cci14[1] > 100.0 and cciTurbo[1] >= 100.0 and cciTurbo < 100.0
+    bool hookExitS = last5IsDown and cci14[1] < -100.0 and cciTurbo[1] <= -100.0 and cciTurbo > -100.0
+    if strategy.position_size > 0 and (cci14 < 0.0 or hookExitL)
+        strategy.close("L")
+        alert(f_qt_msg("exit_long", "sell", "XL", false), alert.freq_once_per_bar_close)
+    else if strategy.position_size < 0 and (cci14 > 0.0 or hookExitS)
+        strategy.close("S")
+        alert(f_qt_msg("exit_short", "buy", "XS", false), alert.freq_once_per_bar_close)
