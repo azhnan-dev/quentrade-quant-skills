@@ -1,19 +1,19 @@
 # Quentrade Quant Skills
 
-[![Skills](https://img.shields.io/badge/skills-4-00ff88?style=for-the-badge&labelColor=0a0a0a)](./packages)
-![Version](https://img.shields.io/badge/version-0.1.1-00d4ff?style=for-the-badge&labelColor=0a0a0a)
+[![npm](https://img.shields.io/npm/v/quentrade-quant-rust?style=for-the-badge&logo=npm&label=npm&color=00ff88&labelColor=0a0a0a)](https://www.npmjs.com/package/quentrade-quant-rust)
+[![Release](https://img.shields.io/github/v/release/quentradetrading/quentrade-quant-skills?style=for-the-badge&logo=github&label=release&color=00d4ff&labelColor=0a0a0a)](https://github.com/quentradetrading/quentrade-quant-skills/releases)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge&labelColor=0a0a0a)](./LICENSE)
-![Node](https://img.shields.io/badge/node-%3E%3D18-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=0a0a0a)
+[![Node](https://img.shields.io/badge/node-%3E%3D18-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=0a0a0a)](https://nodejs.org/)
 
-![Rust](https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
-![Pine Script](https://img.shields.io/badge/Pine%20Script-v6-131722?style=flat-square&logo=tradingview&logoColor=white)
-![Exchanges](https://img.shields.io/badge/Exchanges-11%20terdaftar-orange?style=flat-square)
+![Rust](https://img.shields.io/badge/Rust-Native%20DSL-000000?style=flat-square&logo=rust&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11%20AST-3776AB?style=flat-square&logo=python&logoColor=white)
+![Pine Script](https://img.shields.io/badge/Pine%20Script-v6%20Webhook-131722?style=flat-square&logo=tradingview&logoColor=white)
+![Indicators](https://img.shields.io/badge/Indicators-14%20keluarga%20%7C%2055%2B%20ctx-00d4ff?style=flat-square)
 ![Webhook](https://img.shields.io/badge/Webhook-Dry--Run%20Default-10b981?style=flat-square)
 
-Agent Skills berstandar riset kuantitatif untuk trading kripto yang terintegrasi dengan **Quentrade Signal Bot**. Skill ini memaksa AI coding agent bekerja dengan urutan rekayasa yang disiplin: **Hipotesis → Data → Biaya → Risiko → Validasi → Eksekusi**.
+Agent Skills berstandar riset kuantitatif untuk trading kripto yang terintegrasi penuh dengan **Quentrade Signal Bot Strategy Builder (`?view=Signal+Bot`)** maupun **TradingView Webhook**. Skill ini mengarahkan AI coding agent bekerja disiplin langkah demi langkah: **Hipotesis -> Data -> Biaya -> Risiko -> Validasi -> Eksekusi**.
 
-[Daftar Skill](#daftar-skill) • [Instalasi](#instalasi) • [AI Agents](#lokasi-pemasangan--cli) • [Contoh Prompt](#cara-memakai) • [Integrasi Quentrade](#integrasi-quentrade) • [Pengembangan](#pengembangan--kontribusi)
+[Daftar Skill](#daftar-skill) • [Instalasi](#instalasi) • [AI Agents](#lokasi-pemasangan--cli) • [Contoh Prompt](#cara-memakai) • [Integrasi Quentrade](#integrasi-quentrade) • [Rilis & Otomasi](#pengembangan--otomatis-rilis)
 
 ---
 
@@ -23,8 +23,8 @@ Agent Skills berstandar riset kuantitatif untuk trading kripto yang terintegrasi
 flowchart LR
     A["1. Hipotesis & Rezim"] --> B["2. Data & Order Flow"]
     B --> C["3. Biaya, Fee & Slippage"]
-    C --> D["4. Risk Gate & Sizing"]
-    D --> E["5. Validasi (WF / PSR / DSR)"]
+    C --> D["4. Risk Gate & TP/SL"]
+    D --> E["5. Backtest (IDE / WF / DSR)"]
     E --> F["6. Signal Bot (Dry-Run First)"]
 ```
 
@@ -32,20 +32,22 @@ flowchart LR
 
 ## Daftar Skill
 
-| Paket | Bahasa / Fokus | Kemampuan Utama | Direktori |
+| Paket | Fokus & Runtime | Kemampuan Utama | Direktori |
 | :--- | :--- | :--- | :--- |
-| `quentrade-quant-rust` | Rust | Order flow, order book imbalance, risk gate, payload Quentrade, starter crate `quant-core` yang teruji | [quentrade-quant-rust](./packages/quentrade-quant-rust) |
-| `quentrade-quant-python` | Python | Riset data historis, kalkulasi fitur order flow (`orderflow.py`), klien webhook mode dry-run | [quentrade-quant-python](./packages/quentrade-quant-python) |
-| `quentrade-quant-pine-script` | Pine Script v6 | Strategi non-repaint, proxy volume delta, filter HTF (`htf_delta_breakout.pine`), template alert webhook | [quentrade-quant-pine-script](./packages/quentrade-quant-pine-script) |
-| `quentrade-quant-backtesting` | Backtesting & Stats | Engine konservatif (`engine.py`), walk-forward, PSR, Deflated Sharpe, bootstrap (`validate.py`) | [quentrade-quant-backtesting](./packages/quentrade-quant-backtesting) |
+| `quentrade-quant-rust` | Rust (`fn on_bar(ctx: &mut StrategyCtx)`) | Strategy Builder Native Rust DSL (`for`/`while`, helper `fn`, `55+ ctx.*`, `ctx.pnl_pct()`, `set`/`get`), order flow, risk gate, starter crate `quant-core` | [packages/quentrade-quant-rust](./packages/quentrade-quant-rust) |
+| `quentrade-quant-python` | Python (`def on_bar(ctx):`) | Strategy Builder Python 3.11 AST (`math`/`statistics`/`collections`/`dataclasses`, `55+ ctx.*`), kalkulasi fitur order flow (`orderflow.py`), klien webhook dry-run | [packages/quentrade-quant-python](./packages/quentrade-quant-python) |
+| `quentrade-quant-pine-script` | Pine Script v6 (`//@version=6`) | Strategi non-repaint (`barstate.isconfirmed`), proxy volume delta, filter HTF (`htf_delta_breakout.pine`), helper alert webhook Quentrade `f_qt_msg` | [packages/quentrade-quant-pine-script](./packages/quentrade-quant-pine-script) |
+| `quentrade-quant-backtesting` | Backtesting & Statistik | Engine konservatif (`engine.py`), TP/SL intrabar cooldown, reversal markers, walk-forward, PSR, Deflated Sharpe, bootstrap (`validate.py`) | [packages/quentrade-quant-backtesting](./packages/quentrade-quant-backtesting) |
+
+Seluruh koleksi contoh indikator terindeks di [`core/indicator-catalog.md`](./core/indicator-catalog.md) (saat ini **14 keluarga indikator** lintas Python, Rust, dan Pine Script v6).
 
 ---
 
 ## Instalasi
 
-### Dari npm (setelah paket diterbitkan)
+### Dari npm Registry
 
-Pasang satu skill sesuai kebutuhan:
+Pasang satu skill sesuai bahasa target:
 
 ```bash
 npm install -g quentrade-quant-rust
@@ -68,9 +70,17 @@ quentrade-quant-backtesting install
 ```
 
 > [!NOTE]
-> Perintah `install` dijalankan secara eksplisit agar `npm install -g` bersih tanpa peringatan `install-scripts` di npm 11/12, dan aman dijalankan ulang kapan saja.
+> Perintah `<nama-skill> install` dijalankan eksplisit agar `npm install -g` bersih tanpa blokir lifecycle script di npm 11/12, dan aman dijalankan ulang setiap selesai update versi.
 
-### Pasang dari clone GitHub (sebelum terbit di npm)
+### Dari GitHub Packages (`@quentradetrading`)
+
+```bash
+npm install -g \
+  @quentradetrading/quentrade-quant-rust \
+  --registry=https://npm.pkg.github.com
+```
+
+### Dari Source Lokal / Clone GitHub
 
 ```bash
 git clone https://github.com/quentradetrading/quentrade-quant-skills.git
@@ -83,7 +93,7 @@ quentrade-quant-rust install
 
 ## Lokasi Pemasangan & CLI
 
-Tanpa flag `--agent`, installer otomatis mendeteksi folder agent yang ada di mesin kamu. Jika tidak ada yang terdeteksi, pemasangan diarahkan ke `claude` dan `codex`.
+Tanpa flag `--agent`, installer otomatis mendeteksi folder AI agent yang terpasang di mesin kamu. Jika belum ada yang terdeteksi, pemasangan diarahkan ke `claude` dan `codex`.
 
 | AI Agent | Flag `--agent` | Lokasi Folder Global |
 | :--- | :--- | :--- |
@@ -105,24 +115,28 @@ quentrade-quant-rust uninstall                            # Hapus skill sebelum 
 ```
 
 > [!TIP]
-> Selalu jalankan `uninstall` sebelum `npm uninstall -g`, dan jalankan ulang `install` setelah memperbarui versi paket. Jika agent membaca lebih dari satu folder global sehingga skill tampil ganda, arahkan ke satu target saja lewat `--agent`.
+> Selalu jalankan `<nama-skill> install` ulang setelah melakukan upgrade via `npm update -g`, dan jalankan `uninstall` terlebih dahulu sebelum `npm uninstall -g`.
 
 ---
 
 ## Cara Memakai
 
-Buka sesi baru pada AI agent kamu, lalu berikan prompt seperti biasa atau panggil nama skill-nya:
+Buka sesi baru pada AI agent kamu, lalu panggil skill sesuai kebutuhan:
 
 ```text
-Gunakan quentrade-quant-rust: scanner order flow Binance Futures, filter HTF 1H, dry-run ke Quentrade.
+Gunakan quentrade-quant-rust: buat strategi Native Rust DSL (?view=Signal+Bot) memakai Rolling VWAP + Supertrend dengan TP/SL eksplisit lewat ctx.pnl_pct().
 ```
 
 ```text
-Gunakan quentrade-quant-pine-script: strategi breakout BTCUSDT 15m dengan filter 4H dan alert Quentrade.
+Gunakan quentrade-quant-python: buat strategi Python Signal Bot IDE (?view=Signal+Bot) berbasis ATR breakout dan momentum MFI.
 ```
 
 ```text
-Gunakan quentrade-quant-backtesting: nilai trades.csv ini, saya sudah mencoba 40 kombinasi parameter.
+Gunakan quentrade-quant-pine-script: strategi breakout BTCUSDT 15m dengan filter 4H dan alert webhook Quentrade.
+```
+
+```text
+Gunakan quentrade-quant-backtesting: audit hasil trades.csv ini dengan 40 percobaan parameter (Deflated Sharpe & stress test slippage 2x).
 ```
 
 ---
@@ -133,7 +147,7 @@ Gunakan quentrade-quant-backtesting: nilai trades.csv ini, saya sudah mencoba 40
 - **Konteks Pasar & Risk**: Multi-Timeframe (HTF) Regime Filtering, Funding Rate & Open Interest, Gamma Exposure Opsi, Market Making Avellaneda-Stoikov, Fee Modeling, Position Sizing, Risk Gate.
 - **Validasi Statistik**: Walk-Forward Analysis, Probabilistic Sharpe Ratio (PSR), Deflated Sharpe Ratio (DSR), Bootstrap Resampling.
 
-### Exchange Terdaftar (11 di `core/exchanges.json`)
+### Exchange Terdaftar (di `core/exchanges.json`)
 
 | Exchange | Market | Exchange | Market |
 | :--- | :--- | :--- | :--- |
@@ -144,30 +158,32 @@ Gunakan quentrade-quant-backtesting: nilai trades.csv ini, saya sudah mencoba 40
 | OKX | Spot, Futures | Bitunix | Futures |
 | Bitget | Spot, Futures | +4 slot lainnya | Quentrade mendukung 15 |
 
-Untuk menambahkan 4 exchange sisanya, perbarui [`core/exchanges.json`](./core/exchanges.json) lalu jalankan `npm run sync`.
+Untuk memperbarui daftar exchange, edit [`core/exchanges.json`](./core/exchanges.json) lalu jalankan `npm run sync`.
 
 ---
 
 ## Integrasi Quentrade
 
+- **Signal Bot Strategy Builder IDE**: `?view=Signal+Bot` (`POST /api/v1/bots/signal/strategies/{validate,backtest}`)
 - **Webhook Endpoint**: `https://quentrade.com/api/v1/signal_bots/webhooks`
-- **Referensi Spesifikasi**: [`core/quentrade-integration.md`](./core/quentrade-integration.md)
+- **Referensi Kontrak Lengkap**: [`core/quentrade-integration.md`](./core/quentrade-integration.md)
 - **Keamanan Eksekusi**: Mode default seluruh klien pengirim & template webhook adalah `dry-run` sebelum diaktifkan ke eksekusi live.
 
 ---
 
-## Pengembangan & Kontribusi
+## Pengembangan & Otomatis Rilis
 
 ```text
 quentrade-quant-skills/
-├── core/        # Sumber bersama (installer, exchanges, protokol, katalog & referensi)
-├── indicator/   # Koleksi indikator (python/, rust/, pine-script/) yang dibundel ke skill
-├── packages/    # 4 paket npm berdiri sendiri (berkas spesifik di packages/<nama>/skill/)
-├── scripts/     # sync.js untuk menyinkronkan core/ & indicator/ serta membangun katalog otomatis
-└── test/        # Uji otomatis installer JS & modul kuantitatif Python
+├── .github/workflows/publish-npm.yml  # Auto sync, test, bump version, publish npm + GitHub Packages + Release
+├── core/                              # Sumber bersama (installer, exchanges, protokol, katalog & referensi)
+├── indicator/                         # Koleksi indikator (python/, rust/, pine-script/) yang dibundel ke skill
+├── packages/                          # 4 paket npm berdiri sendiri (berkas spesifik di packages/<nama>/skill/)
+├── scripts/                           # sync.js untuk menyinkronkan core/ & indicator/ serta katalog otomatis
+└── test/                              # Uji otomatis installer JS & modul kuantitatif Python
 ```
 
-Edit berkas bersama di `core/` atau tambahkan indikator baru (hingga ratusan file) di `indicator/{python,rust,pine-script}/`, lalu sinkronkan dan perbarui indeks katalog ke seluruh paket dengan `npm run sync`.
+Edit berkas bersama di `core/` atau tambahkan indikator baru ke `indicator/{python,rust,pine-script}/`, lalu verifikasi secara lokal bila perlu:
 
 ```bash
 npm run sync
@@ -175,26 +191,24 @@ npm test
 cargo test --manifest-path packages/quentrade-quant-rust/skill/assets/quant-core/Cargo.toml
 ```
 
-### Menerbitkan ke npm
+### Alur Auto-Update ke npm, GitHub Packages & GitHub Releases
 
-1. Pastikan seluruh pengujian lulus: `npm test`
-2. Naikkan `version` di setiap `packages/*/package.json` sebelum rilis ulang.
-3. Login dengan akun npm yang sudah mengaktifkan **2FA (`auth-and-writes`)**:
+Setiap `git push` ke branch `main` (pada `core/**`, `indicator/**`, `packages/**`, atau `scripts/**`) otomatis memicu [`.github/workflows/publish-npm.yml`](./.github/workflows/publish-npm.yml):
 
-```bash
-npm login
-npm publish --workspaces --access public
-```
+1. Menjalankan `node scripts/sync.js` & `npm test`.
+2. Jika `version` paket sudah ada di npm, workflow **otomatis menaikkan patch version** (misal `0.1.1 -> 0.1.2`).
+3. Menerbitkan paket yang berubah ke **npm Registry** (`quentrade-quant-*`) dan cermin scoped **GitHub Packages** (`@quentradetrading/quentrade-quant-*`).
+4. Melakukan commit `[skip ci]` pembaruan versi ke `main` dan membuat **GitHub Release** (`v<version>`) beserta catatan rilis otomatis.
 
 ---
 
 ## Batasan & Peringatan Risiko
 
-- Data adapter per exchange belum disertakan sebagai kode jadi; skill memandu agent membangunnya sesuai spesifikasi exchange.
+- Data adapter per exchange tidak disertakan sebagai kode jadi; skill memandu agent membangunnya sesuai spesifikasi exchange.
 - Endpoint di [`core/exchanges.json`](./core/exchanges.json) belum diuji lewat panggilan jaringan live (kolom `status` menunjukkan tingkat pemeriksaannya).
 - Template Pine Script belum dikompilasi di TradingView.
 - Klien webhook contoh belum diuji terhadap server live Quentrade.
-- Template bukan strategi yang terbukti menguntungkan.
+- Contoh indikator & template bukan strategi yang menjamin keuntungan.
 
 > [!WARNING]
 > **Peringatan Risiko**: Trading kripto — terutama futures dengan leverage — dapat menghilangkan seluruh modal. Proyek ini adalah alat bantu rekayasa perangkat lunak, **bukan nasihat keuangan atau investasi**.

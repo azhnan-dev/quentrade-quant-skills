@@ -1,4 +1,4 @@
-name: Sync & Publish Quant Skills to npm
+name: Sync, Publish & Release Quant Skills
 
 on:
   push:
@@ -26,6 +26,7 @@ concurrency:
 
 permissions:
   contents: write
+  packages: write
   id-token: write
 
 jobs:
@@ -64,7 +65,7 @@ jobs:
             exit 1
           fi
 
-      - name: Publish updated packages to npm
+      - name: Bump versions & publish updated packages to npm
         id: publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
@@ -96,7 +97,10 @@ jobs:
             ' "$1"
           }
 
-          PUBLISHED_ANY=false
+          PUBLISHED_LIST=""
+          PUBLISHED_DIRS=""
+          RELEASE_VERSION=""
+
           for PKG_DIR in packages/*; do
             [ -f "$PKG_DIR/package.json" ] || continue
             PKG_NAME="$(node -pe "require('./$PKG_DIR/package.json').name")"
@@ -133,12 +137,70 @@ jobs:
               (cd "$PKG_DIR" && npm version "$TARGET_VER" --no-git-tag-version)
             fi
 
-            echo "Publishing $PKG_NAME@$TARGET_VER to npm..."
+            echo "Publishing $PKG_NAME@$TARGET_VER to npmjs.org..."
             (cd "$PKG_DIR" && npm publish --access public)
-            PUBLISHED_ANY=true
+
+            PUBLISHED_LIST="${PUBLISHED_LIST}- \`${PKG_NAME}@${TARGET_VER}\`\n"
+            PUBLISHED_DIRS="${PUBLISHED_DIRS} ${PKG_DIR}"
+            if [ -z "$RELEASE_VERSION" ] || semver_gt "$TARGET_VER" "$RELEASE_VERSION"; then
+              RELEASE_VERSION="$TARGET_VER"
+            fi
           done
 
-          echo "published_any=$PUBLISHED_ANY" >> "$GITHUB_OUTPUT"
+          if [ -n "$PUBLISHED_DIRS" ]; then
+            echo "published_any=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published_any=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "published_dirs=${PUBLISHED_DIRS# }" >> "$GITHUB_OUTPUT"
+          echo "release_version=${RELEASE_VERSION}" >> "$GITHUB_OUTPUT"
+          {
+            echo "published_notes<<EOF"
+            printf "%b" "$PUBLISHED_LIST"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Publish scoped packages to GitHub Packages
+        if: steps.publish.outputs.published_any == 'true'
+        env:
+          GH_PKG_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLISHED_DIRS: ${{ steps.publish.outputs.published_dirs }}
+        run: |
+          set -euo pipefail
+          STAGE_ROOT="$(mktemp -d)"
+          trap 'rm -rf "$STAGE_ROOT"' EXIT
+
+          for PKG_DIR in $PUBLISHED_DIRS; do
+            [ -f "$PKG_DIR/package.json" ] || continue
+            BASE_NAME="$(basename "$PKG_DIR")"
+            DST="$STAGE_ROOT/$BASE_NAME"
+            cp -R "$PKG_DIR" "$DST"
+
+            GH_PKG_INFO="$(node -e '
+              const fs = require("fs");
+              const p = process.argv[1] + "/package.json";
+              const pkg = JSON.parse(fs.readFileSync(p, "utf8"));
+              const scoped = `@quentradetrading/${pkg.name}`;
+              pkg.name = scoped;
+              pkg.publishConfig = { registry: "https://npm.pkg.github.com" };
+              fs.writeFileSync(p, JSON.stringify(pkg, null, 2) + "\n");
+              console.log(`${scoped}|${pkg.version}`);
+            ' "$DST")"
+
+            SCOPED_NAME="${GH_PKG_INFO%%|*}"
+            SCOPED_VER="${GH_PKG_INFO##*|}"
+
+            npm --userconfig "$DST/.npmrc" config set "@quentradetrading:registry" "https://npm.pkg.github.com"
+            npm --userconfig "$DST/.npmrc" config set "//npm.pkg.github.com/:_authToken" "${GH_PKG_TOKEN}"
+
+            if npm --userconfig "$DST/.npmrc" view "${SCOPED_NAME}@${SCOPED_VER}" version >/dev/null 2>&1; then
+              echo "GitHub Package ${SCOPED_NAME}@${SCOPED_VER} already exists, skipping."
+              continue
+            fi
+
+            echo "Publishing ${SCOPED_NAME}@${SCOPED_VER} to GitHub Packages..."
+            (cd "$DST" && npm --userconfig "$DST/.npmrc" publish)
+          done
 
       - name: Commit synced files & bumped versions
         if: steps.publish.outputs.published_any == 'true'
@@ -147,7 +209,40 @@ jobs:
           if [ -n "$(git status --porcelain)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add core/indicator-catalog.md packages/
-            git commit -m "chore: sync skills & release npm packages [skip ci]"
+            git add -A core/indicator-catalog.md packages/
+            git commit -m "chore: sync skills & release v${{ steps.publish.outputs.release_version }} [skip ci]"
             git push origin HEAD:main
           fi
+
+      - name: Create GitHub Release
+        if: steps.publish.outputs.published_any == 'true' && steps.publish.outputs.release_version != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REL_VER: ${{ steps.publish.outputs.release_version }}
+          PUBLISHED_NOTES: ${{ steps.publish.outputs.published_notes }}
+        run: |
+          set -euo pipefail
+          TAG="v${REL_VER}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists, skipping creation."
+            exit 0
+          fi
+
+          NOTES_FILE="$(mktemp)"
+          {
+            echo "## Published Packages"
+            echo ""
+            printf "%s\n" "$PUBLISHED_NOTES"
+            echo ""
+            echo "### Install from npm"
+            echo '```bash'
+            echo "npm install -g quentrade-quant-rust quentrade-quant-python quentrade-quant-pine-script quentrade-quant-backtesting"
+            echo '```'
+          } > "$NOTES_FILE"
+
+          gh release create "$TAG" \
+            --target main \
+            --title "Quentrade Quant Skills ${TAG}" \
+            --notes-file "$NOTES_FILE" \
+            --generate-notes
+          rm -f "$NOTES_FILE"
