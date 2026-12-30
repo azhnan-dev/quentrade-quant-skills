@@ -1,6 +1,6 @@
 # Indeks Indikator — Python Signal Bot (`def on_bar(ctx):`)
 
-Total 35 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
+Total 43 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
 
 | File | Kategori | Ringkasan |
 | --- | --- | --- |
@@ -32,6 +32,14 @@ Total 35 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel
 | `Choppiness-index.py` | Breadth & Regime | Choppiness Index (CHOP Regime Breakout) |
 | `Commodity-channel-index.py` | Level & Breakout | Commodity Channel Index (CCI + Smoothing MA Cross) |
 | `Coppock-curve.py` | Quantitative Signal | Coppock Curve Zero-Line Crossover |
+| `Correlation-coefficient.py` | Trend & MA | Pearson Correlation Coefficient (Trend Linearity) |
+| `Detrended-price-oscillator.py` | Trend & MA | Detrended Price Oscillator (DPO) Crossover |
+| `Ease-of-movement.py` | Quantitative Signal | Ease of Movement (EOM) Zero-Line Crossover |
+| `Elder's-force-index.py` | Quantitative Signal | Elder's Force Index (EFI) Crossover |
+| `Envelope.py` | Momentum & Oscillator | Moving Average Envelope Mean-Reversion |
+| `Exponential-moving-average.py` | Trend & MA | Exponential Moving Average (EMA) Crossover |
+| `Fisher-transform.py` | Quantitative Signal | Fisher Transform & Trigger Crossover |
+| `Historical-volatility.py` | Volatility & Reversion | Historical Volatility (HV Expansion Breakout) |
 | `Ichimoku-cloud.py` | Trend & MA | Ichimoku Cloud (TK Cross + Kumo Filter) |
 | `Intraday-activity-profile.py` | Session & Seasonality | Intraday Activity Profile Breakout |
 | `Rolling-period-high-low.py` | Level & Breakout | Rolling Period High/Low Channel Breakout |

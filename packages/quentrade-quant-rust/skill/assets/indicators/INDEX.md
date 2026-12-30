@@ -1,6 +1,6 @@
 # Indeks Indikator — Rust Native DSL (`fn on_bar(ctx: &mut StrategyCtx)`)
 
-Total 35 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
+Total 43 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
 
 | File | Kategori | Ringkasan |
 | --- | --- | --- |
@@ -32,6 +32,14 @@ Total 35 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel
 | `Choppiness-index.rs` | Breadth & Regime | Choppiness Index (CHOP Regime Breakout) |
 | `Commodity-channel-index.rs` | Level & Breakout | Commodity Channel Index (CCI + Smoothing MA Cross) |
 | `Coppock-curve.rs` | Quantitative Signal | Coppock Curve Zero-Line Crossover |
+| `Correlation-coefficient.rs` | Trend & MA | Pearson Correlation Coefficient (Trend Linearity) |
+| `Detrended-price-oscillator.rs` | Trend & MA | Detrended Price Oscillator (DPO) Crossover |
+| `Ease-of-movement.rs` | Quantitative Signal | Ease of Movement (EOM) Zero-Line Crossover |
+| `Elder's-force-index.rs` | Quantitative Signal | Elder's Force Index (EFI) Crossover |
+| `Envelope.rs` | Momentum & Oscillator | Moving Average Envelope Mean-Reversion |
+| `Exponential-moving-average.rs` | Trend & MA | Exponential Moving Average (EMA) Crossover |
+| `Fisher-transform.rs` | Quantitative Signal | Fisher Transform & Trigger Crossover |
+| `Historical-volatility.rs` | Volatility & Reversion | Historical Volatility (HV Expansion Breakout) |
 | `Ichimoku-cloud.rs` | Trend & MA | Ichimoku Cloud |
 | `Intraday-activity-profile.rs` | Session & Seasonality | Intraday Activity Profile Breakout |
 | `Rolling-period-high-low.rs` | Level & Breakout | Rolling Period High/Low Breakout |

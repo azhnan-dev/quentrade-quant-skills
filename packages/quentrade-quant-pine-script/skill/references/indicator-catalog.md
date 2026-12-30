@@ -1,6 +1,6 @@
 # Katalog Indikator Quentrade
 
-Dokumen ini dibuat otomatis oleh `scripts/sync.js` dari `indicator/{python,rust,pine-script}` (35 keluarga indikator).
+Dokumen ini dibuat otomatis oleh `scripts/sync.js` dari `indicator/{python,rust,pine-script}` (44 keluarga indikator).
 
 ## Cara Menggunakan & Menggabungkan Indikator (Skala Ratusan Indikator)
 
@@ -44,6 +44,15 @@ Dokumen ini dibuat otomatis oleh `scripts/sync.js` dari `indicator/{python,rust,
 | Choppiness index | Breadth & Regime | Choppiness Index (CHOP Regime Breakout) | `Choppiness-index.py`, `Choppiness-index.rs`, `Choppiness-index.pine` |
 | Commodity channel index | Level & Breakout | Commodity Channel Index (CCI + Smoothing MA Cross) | `Commodity-channel-index.py`, `Commodity-channel-index.rs`, `Commodity-channel-index.pine` |
 | Coppock curve | Quantitative Signal | Coppock Curve Zero-Line Crossover | `Coppock-curve.py`, `Coppock-curve.rs`, `Coppock-curve.pine` |
+| Correlation coefficient | Trend & MA | Pearson Correlation Coefficient (Trend Linearity) | `Correlation-coefficient.py`, `Correlation-coefficient.rs`, `Correlation-coefficient.pine` |
+| Detrended price oscillator | Trend & MA | Detrended Price Oscillator (DPO) Crossover | `Detrended-price-oscillator.py`, `Detrended-price-oscillator.rs`, `Detrended-price-oscillator.pine` |
+| Donchian channels | Level & Breakout | Donchian channels | `Donchian-channels.pine` |
+| Ease of movement | Quantitative Signal | Ease of Movement (EOM) Zero-Line Crossover | `Ease-of-movement.py`, `Ease-of-movement.rs`, `Ease-of-movement.pine` |
+| Elder's force index | Quantitative Signal | Elder's Force Index (EFI) Crossover | `Elder's-force-index.py`, `Elder's-force-index.rs`, `Elder's-force-index.pine` |
+| Envelope | Momentum & Oscillator | Moving Average Envelope Mean-Reversion | `Envelope.py`, `Envelope.rs`, `Envelope.pine` |
+| Exponential moving average | Trend & MA | Exponential Moving Average (EMA) Crossover | `Exponential-moving-average.py`, `Exponential-moving-average.rs`, `Exponential-moving-average.pine` |
+| Fisher transform | Quantitative Signal | Fisher Transform & Trigger Crossover | `Fisher-transform.py`, `Fisher-transform.rs`, `Fisher-transform.pine` |
+| Historical volatility | Volatility & Reversion | Historical Volatility (HV Expansion Breakout) | `Historical-volatility.py`, `Historical-volatility.rs`, `Historical-volatility.pine` |
 | Ichimoku cloud | Trend & MA | Ichimoku Cloud (TK Cross + Kumo Filter) | `Ichimoku-cloud.py`, `Ichimoku-cloud.rs`, `Ichimoku-cloud.pine` |
 | Intraday activity profile | Session & Seasonality | Intraday Activity Profile Breakout | `Intraday-activity-profile.py`, `Intraday-activity-profile.rs`, `Intraday-activity-profile.pine` |
 | Rolling period high low | Level & Breakout | Rolling Period High/Low Channel Breakout | `Rolling-period-high-low.py`, `Rolling-period-high-low.rs`, `Rolling-period-high-low.pine` |

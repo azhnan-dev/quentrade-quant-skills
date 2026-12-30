@@ -1,0 +1,138 @@
+//@version=6
+// Webhook URL: https://quentrade.com/api/v1/signal_bots/webhooks
+// TradingView Alert Condition: Any alert() function call
+strategy(
+    title="Exponential moving average (Quentrade Webhook)",
+    shorttitle="EMA QT",
+    overlay=true,
+    pyramiding=0,
+    initial_capital=1000,
+    default_qty_type=strategy.percent_of_equity,
+    default_qty_value=95,
+    commission_type=strategy.commission.percent,
+    commission_value=0.05,
+    slippage=2,
+    timeframe="",
+    timeframe_gaps=true
+)
+len = input.int(9, minval=1, title="Length")
+src = input(close, title="Source")
+offset = input.int(title="Offset", defval=0, minval=-500, maxval=500, display=display.none)
+
+qtBotId     = input.string("", "Quentrade bot_id", group="Quentrade Webhook")
+qtSecret    = input.string("", "Quentrade secret", group="Quentrade Webhook")
+qtAlertMode = input.string("custom", "Alert Mode", options=["custom", "strategy"], group="Quentrade Webhook")
+qtMarket    = input.string("futures", "market_type", options=["futures", "spot"], group="Quentrade Webhook")
+qtQuoteAmt  = input.float(10.0, "quote_amount", minval=0.1, group="Quentrade Webhook")
+qtOrderType = input.string("market", "order_type", options=["market", "limit"], group="Quentrade Webhook")
+qtLeverage  = input.int(3, "leverage", minval=1, maxval=125, group="Quentrade Webhook")
+
+f_qt_msg(string customAction, string tvAction, string orderId, bool isEntry) =>
+    string s = '{"bot_id":"' + qtBotId + '","secret":"' + qtSecret + '"'
+    if qtAlertMode == "strategy"
+        s += ',"action":"' + tvAction + '","pair":"' + syminfo.ticker + '","order_id":"' + orderId + '"'
+    else
+        s += ',"action":"' + customAction + '","pair":"' + syminfo.ticker + '","market_type":"' + qtMarket + '","order_type":"' + qtOrderType + '"'
+        if isEntry
+            s += ',"quote_amount":' + str.tostring(qtQuoteAmt, "#.########")
+            if qtOrderType == "limit"
+                s += ',"price":' + str.tostring(close)
+            if qtMarket == "futures"
+                s += ',"leverage":' + str.tostring(qtLeverage)
+    s + '}'
+
+out = ta.ema(src, len)
+plot(out, title="EMA", color=color.blue, offset=offset)
+
+// Smoothing MA inputs
+GRP = "Smoothing"
+TT_BB = "Only applies when 'SMA + Bollinger Bands' is selected. Determines the distance between the SMA and the bands."
+maTypeInput = input.string(
+    "None",
+    "Type",
+    options=["None", "SMA", "SMA + Bollinger Bands", "EMA", "SMMA (RMA)", "WMA", "VWMA"],
+    group=GRP,
+    display=display.none
+)
+var isBB = maTypeInput == "SMA + Bollinger Bands"
+maLengthInput = input.int(
+    14,
+    "Length",
+    group=GRP,
+    display=display.none,
+    active=maTypeInput != "None"
+)
+bbMultInput = input.float(
+    2.0,
+    "BB StdDev",
+    minval=0.001,
+    maxval=50,
+    step=0.5,
+    tooltip=TT_BB,
+    group=GRP,
+    display=display.none,
+    active=isBB
+)
+var enableMA = maTypeInput != "None"
+
+// Smoothing MA Calculation
+ma(source, length, MAtype) =>
+    switch MAtype
+        "SMA" => ta.sma(source, length)
+        "SMA + Bollinger Bands" => ta.sma(source, length)
+        "EMA" => ta.ema(source, length)
+        "SMMA (RMA)" => ta.rma(source, length)
+        "WMA" => ta.wma(source, length)
+        "VWMA" => ta.vwma(source, length)
+
+// Smoothing MA plots
+smoothingMA = enableMA ? ma(out, maLengthInput, maTypeInput) : na
+smoothingStDev = isBB ? ta.stdev(out, maLengthInput) * bbMultInput : na
+plot(
+    smoothingMA,
+    "EMA-based MA",
+    color=color.yellow,
+    display=enableMA ? display.all : display.none,
+    editable=enableMA
+)
+bbUpperBand = plot(
+    smoothingMA + smoothingStDev,
+    title="Upper Bollinger Band",
+    color=color.green,
+    display=isBB ? display.all : display.none,
+    editable=isBB
+)
+bbLowerBand = plot(
+    smoothingMA - smoothingStDev,
+    title="Lower Bollinger Band",
+    color=color.green,
+    display=isBB ? display.all : display.none,
+    editable=isBB
+)
+fill(
+    bbUpperBand,
+    bbLowerBand,
+    color=isBB ? color.new(color.green, 90) : na,
+    title="Bollinger Bands background fill",
+    display=isBB ? display.all : display.none,
+    editable=isBB
+)
+
+bool ready    = barstate.isconfirmed and bar_index >= len + 1 and not na(out[1]) and not na(src[1])
+bool longSig  = ready and src[1] <= out[1] and src > out
+bool shortSig = ready and src[1] >= out[1] and src < out
+
+if longSig
+    if strategy.position_size < 0
+        strategy.close("S")
+        alert(f_qt_msg("exit_short", "buy", "XS", false), alert.freq_once_per_bar_close)
+    if strategy.position_size <= 0
+        strategy.entry("L", strategy.long)
+        alert(f_qt_msg("entry_long", "buy", "L", true), alert.freq_once_per_bar_close)
+else if shortSig
+    if strategy.position_size > 0
+        strategy.close("L")
+        alert(f_qt_msg("exit_long", "sell", "XL", false), alert.freq_once_per_bar_close)
+    if qtMarket == "futures" and strategy.position_size >= 0
+        strategy.entry("S", strategy.short)
+        alert(f_qt_msg("entry_short", "sell", "S", true), alert.freq_once_per_bar_close)

@@ -1,6 +1,6 @@
 # Indeks Indikator — Pine Script v6 (`//@version=6` + Webhook)
 
-Total 35 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
+Total 44 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
 
 | File | Kategori | Ringkasan |
 | --- | --- | --- |
@@ -32,6 +32,15 @@ Total 35 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel
 | `Choppiness-index.pine` | Quantitative Signal | Choppiness index |
 | `Commodity-channel-index.pine` | Level & Breakout | Commodity channel index |
 | `Coppock-curve.pine` | Quantitative Signal | Coppock curve |
+| `Correlation-coefficient.pine` | Quantitative Signal | Correlation coefficient |
+| `Detrended-price-oscillator.pine` | Trend & MA | Detrended price oscillator |
+| `Donchian-channels.pine` | Level & Breakout | Donchian channels |
+| `Ease-of-movement.pine` | Quantitative Signal | Ease of movement |
+| `Elder's-force-index.pine` | Quantitative Signal | Elder's force index |
+| `Envelope.pine` | Quantitative Signal | Envelope |
+| `Exponential-moving-average.pine` | Trend & MA | Exponential moving average |
+| `Fisher-transform.pine` | Quantitative Signal | Fisher transform |
+| `Historical-volatility.pine` | Volatility & Reversion | Historical volatility |
 | `Ichimoku-cloud.pine` | Trend & MA | Ichimoku cloud |
 | `Intraday-activity-profile.pine` | Session & Seasonality | Intraday activity profile |
 | `Rolling-period-high-low.pine` | Level & Breakout | Rolling-period high/low |
