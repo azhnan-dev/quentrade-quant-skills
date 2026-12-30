@@ -1,6 +1,6 @@
 # Katalog Indikator Quentrade
 
-Dokumen ini dibuat otomatis oleh `scripts/sync.js` dari `indicator/{python,rust,pine-script}` (45 keluarga indikator).
+Dokumen ini dibuat otomatis oleh `scripts/sync.js` dari `indicator/{python,rust,pine-script}` (46 keluarga indikator).
 
 ## Cara Menggunakan & Menggabungkan Indikator (Skala Ratusan Indikator)
 
@@ -33,6 +33,7 @@ Dokumen ini dibuat otomatis oleh `scripts/sync.js` dari `indicator/{python,rust,
 | Balance of power | Trend & MA | Balance of Power (BOP SMA Crossover) | `Balance-of-power.py`, `Balance-of-power.rs`, `Balance-of-power.pine` |
 | BBTrend | Trend & MA | BBTrend Zero-Line Crossover | `BBTrend.py`, `BBTrend.rs`, `BBTrend.pine` |
 | Bollinger Band Width | Volatility & Reversion | Bollinger BandWidth Squeeze Breakout | `Bollinger-BandWidth.py`, `Bollinger-BandWidth.rs`, `Bollinger-BandWidth.pine` |
+| Bollinger Bands | Volatility & Reversion | Bollinger Bands Mean-Reversion | `BollingerBands.py`, `BollingerBands.rs`, `BollingerBands.pine` |
 | Bollinger Bands %b | Volatility & Reversion | Bollinger Bands %b Reversion & Breakout | `Bollinger-Bands-%b.py`, `Bollinger-Bands-%b.rs`, `Bollinger-Bands-%b.pine` |
 | Bollinger Bars | Volatility & Reversion | Bollinger Bars + Basis/Band Momentum | `Bollinger-Bars.py`, `Bollinger-Bars.rs`, `Bollinger-Bars.pine` |
 | Chaikin money flow | Volume & Flow | Chaikin Money Flow (CMF) Crossover | `Chaikin-money-flow.py`, `Chaikin-money-flow.rs`, `Chaikin-money-flow.pine` |

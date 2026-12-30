@@ -1,6 +1,6 @@
 # Indeks Indikator — Pine Script v6 (`//@version=6` + Webhook)
 
-Total 45 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
+Total 46 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
 
 | File | Kategori | Ringkasan |
 | --- | --- | --- |
@@ -23,6 +23,7 @@ Total 45 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel
 | `Bollinger-Bands-%b.pine` | Volatility & Reversion | Bollinger Bands %b |
 | `Bollinger-BandWidth.pine` | Volatility & Reversion | Bollinger Band Width |
 | `Bollinger-Bars.pine` | Volatility & Reversion | Bollinger Bars |
+| `BollingerBands.pine` | Volatility & Reversion | Bollinger Bands |
 | `Chaikin-money-flow.pine` | Volume & Flow | Chaikin money flow |
 | `Chaikin-oscillator.pine` | Momentum & Oscillator | Chaikin oscillator |
 | `Chande-Kroll-stop.pine` | Quantitative Signal | Chande Kroll stop |

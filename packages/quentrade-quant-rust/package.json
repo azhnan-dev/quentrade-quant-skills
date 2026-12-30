@@ -1,6 +1,6 @@
 {
   "name": "quentrade-quant-rust",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Skill AI: strategi dan eksekutor quantitative trading kripto dalam Rust, terintegrasi Quentrade",
   "license": "MIT",
   "bin": {

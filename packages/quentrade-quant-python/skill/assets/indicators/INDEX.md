@@ -1,6 +1,6 @@
 # Indeks Indikator — Python Signal Bot (`def on_bar(ctx):`)
 
-Total 44 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
+Total 45 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
 
 | File | Kategori | Ringkasan |
 | --- | --- | --- |
@@ -23,6 +23,7 @@ Total 44 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel
 | `Bollinger-Bands-%b.py` | Volatility & Reversion | Bollinger Bands %b Reversion & Breakout |
 | `Bollinger-BandWidth.py` | Volatility & Reversion | Bollinger BandWidth Squeeze Breakout |
 | `Bollinger-Bars.py` | Volatility & Reversion | Bollinger Bars + Basis/Band Momentum |
+| `BollingerBands.py` | Volatility & Reversion | Bollinger Bands Mean-Reversion |
 | `Chaikin-money-flow.py` | Volume & Flow | Chaikin Money Flow (CMF) Crossover |
 | `Chaikin-oscillator.py` | Momentum & Oscillator | Chaikin Oscillator Zero-Line Crossover |
 | `Chande-Kroll-stop.py` | Level & Breakout | Chande Kroll Stop Breakout & Trailing Stop |

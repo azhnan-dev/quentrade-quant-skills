@@ -1,6 +1,6 @@
 # Indeks Indikator — Rust Native DSL (`fn on_bar(ctx: &mut StrategyCtx)`)
 
-Total 44 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
+Total 45 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
 
 | File | Kategori | Ringkasan |
 | --- | --- | --- |
@@ -23,6 +23,7 @@ Total 44 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel
 | `Bollinger-Bands-%b.rs` | Volatility & Reversion | Bollinger Bands %b |
 | `Bollinger-BandWidth.rs` | Volatility & Reversion | Bollinger BandWidth Squeeze Breakout |
 | `Bollinger-Bars.rs` | Volatility & Reversion | Bollinger Bars + Basis/Band Momentum |
+| `BollingerBands.rs` | Volatility & Reversion | Bollinger Bands Mean-Reversion |
 | `Chaikin-money-flow.rs` | Volume & Flow | Chaikin Money Flow (CMF) Crossover |
 | `Chaikin-oscillator.rs` | Momentum & Oscillator | Chaikin Oscillator Zero-Line Crossover |
 | `Chande-Kroll-stop.rs` | Level & Breakout | Chande Kroll Stop Breakout & Trailing Stop |
