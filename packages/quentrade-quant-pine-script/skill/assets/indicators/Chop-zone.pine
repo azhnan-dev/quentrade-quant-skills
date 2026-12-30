@@ -1,0 +1,100 @@
+//@version=6
+// Webhook URL: https://quentrade.com/api/v1/signal_bots/webhooks
+// TradingView Alert Condition: Any alert() function call
+strategy(
+    title="Chop zone (Quentrade Webhook)",
+    shorttitle="Chop zone QT",
+    overlay=false,
+    format=format.price,
+    precision=0,
+    pyramiding=0,
+    initial_capital=1000,
+    default_qty_type=strategy.percent_of_equity,
+    default_qty_value=95,
+    commission_type=strategy.commission.percent,
+    commission_value=0.05,
+    slippage=2,
+    timeframe="",
+    timeframe_gaps=true
+)
+
+periods = input.int(30, "Periods", minval=1)
+emaLen  = input.int(34, "EMA length", minval=1)
+
+qtBotId     = input.string("", "Quentrade bot_id", group="Quentrade Webhook")
+qtSecret    = input.string("", "Quentrade secret", group="Quentrade Webhook")
+qtAlertMode = input.string("custom", "Alert Mode", options=["custom", "strategy"], group="Quentrade Webhook")
+qtMarket    = input.string("futures", "market_type", options=["futures", "spot"], group="Quentrade Webhook")
+qtQuoteAmt  = input.float(10.0, "quote_amount", minval=0.1, group="Quentrade Webhook")
+qtOrderType = input.string("market", "order_type", options=["market", "limit"], group="Quentrade Webhook")
+qtLeverage  = input.int(3, "leverage", minval=1, maxval=125, group="Quentrade Webhook")
+
+f_qt_msg(string customAction, string tvAction, string orderId, bool isEntry) =>
+    string s = '{"bot_id":"' + qtBotId + '","secret":"' + qtSecret + '"'
+    if qtAlertMode == "strategy"
+        s += ',"action":"' + tvAction + '","pair":"' + syminfo.ticker + '","order_id":"' + orderId + '"'
+    else
+        s += ',"action":"' + customAction + '","pair":"' + syminfo.ticker + '","market_type":"' + qtMarket + '","order_type":"' + qtOrderType + '"'
+        if isEntry
+            s += ',"quote_amount":' + str.tostring(qtQuoteAmt, "#.########")
+            if qtOrderType == "limit"
+                s += ',"price":' + str.tostring(close)
+            if qtMarket == "futures"
+                s += ',"leverage":' + str.tostring(qtLeverage)
+    s + '}'
+
+colorTurquoise = #26C6DA
+colorDarkGreen = #43A047
+colorPaleGreen = #A5D6A7
+colorLime = #009688
+colorDarkRed = #D50000
+colorRed = #E91E63
+colorOrange = #FF6D00
+colorLightOrange = #FFB74D
+colorYellow = #FDD835
+source = close
+avg = hlc3
+pi = math.atan(1) * 4
+highestHigh = ta.highest(periods)
+lowestLow = ta.lowest(periods)
+hlRange = highestHigh - lowestLow
+span = hlRange > 0.0 ? 25.0 / hlRange * lowestLow : 0.0
+ema34 = ta.ema(source, emaLen)
+x1_ema34 = 0
+x2_ema34 = 1
+y1_ema34 = 0
+y2_ema34 = avg != 0.0 ? (ema34[1] - ema34) / avg * span : 0.0
+c_ema34 = math.sqrt(
+    (x2_ema34 - x1_ema34) * (x2_ema34 - x1_ema34) + (y2_ema34 - y1_ema34) * (y2_ema34 - y1_ema34)
+)
+emaAngle_1 = c_ema34 > 0.0 ? math.round(180 * math.acos((x2_ema34 - x1_ema34) / c_ema34) / pi) : 0.0
+emaAngle = y2_ema34 > 0 ? -emaAngle_1 : emaAngle_1
+chopZoneColor = emaAngle >= 5 ? colorTurquoise : emaAngle < 5 and emaAngle >= 3.57 ? colorDarkGreen : emaAngle < 3.57 and emaAngle >= 2.14 ? colorPaleGreen : emaAngle < 2.14 and emaAngle >= 0.71 ? colorLime : emaAngle <= -1 * 5 ? colorDarkRed : emaAngle > -1 * 5 and emaAngle <= -1 * 3.57 ? colorRed : emaAngle > -1 * 3.57 and emaAngle <= -1 * 2.14 ? colorOrange : emaAngle > -1 * 2.14 and emaAngle <= -1 * 0.71 ? colorLightOrange : colorYellow
+plot(1, "Chop zone", color=chopZoneColor, style=plot.style_columns)
+
+int  warmupBars = math.max(periods, emaLen) + 1
+bool ready      = barstate.isconfirmed and bar_index >= warmupBars and not na(emaAngle) and not na(emaAngle[1])
+bool longSig    = ready and emaAngle[1] < 5 and emaAngle >= 5
+bool shortSig   = ready and emaAngle[1] > -5 and emaAngle <= -5
+
+if longSig
+    if strategy.position_size < 0
+        strategy.close("S")
+        alert(f_qt_msg("exit_short", "buy", "XS", false), alert.freq_once_per_bar_close)
+    if strategy.position_size <= 0
+        strategy.entry("L", strategy.long)
+        alert(f_qt_msg("entry_long", "buy", "L", true), alert.freq_once_per_bar_close)
+else if shortSig
+    if strategy.position_size > 0
+        strategy.close("L")
+        alert(f_qt_msg("exit_long", "sell", "XL", false), alert.freq_once_per_bar_close)
+    if qtMarket == "futures" and strategy.position_size >= 0
+        strategy.entry("S", strategy.short)
+        alert(f_qt_msg("entry_short", "sell", "S", true), alert.freq_once_per_bar_close)
+else if ready
+    if strategy.position_size > 0 and emaAngle < 0.71
+        strategy.close("L")
+        alert(f_qt_msg("exit_long", "sell", "XL", false), alert.freq_once_per_bar_close)
+    else if strategy.position_size < 0 and emaAngle > -0.71
+        strategy.close("S")
+        alert(f_qt_msg("exit_short", "buy", "XS", false), alert.freq_once_per_bar_close)

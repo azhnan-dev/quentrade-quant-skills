@@ -1,6 +1,6 @@
 # Indeks Indikator — Pine Script v6 (`//@version=6` + Webhook)
 
-Total 24 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
+Total 35 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
 
 | File | Kategori | Ringkasan |
 | --- | --- | --- |
@@ -22,9 +22,20 @@ Total 24 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel
 | `BBTrend.pine` | Trend & MA | BBTrend |
 | `Bollinger-Bands-%b.pine` | Volatility & Reversion | Bollinger Bands %b |
 | `Bollinger-BandWidth.pine` | Volatility & Reversion | Bollinger Band Width |
+| `Bollinger-Bars.pine` | Volatility & Reversion | Bollinger Bars |
+| `Chaikin-money-flow.pine` | Volume & Flow | Chaikin money flow |
+| `Chaikin-oscillator.pine` | Momentum & Oscillator | Chaikin oscillator |
+| `Chande-Kroll-stop.pine` | Quantitative Signal | Chande Kroll stop |
+| `Chande-momentum-oscillator.pine` | Momentum & Oscillator | Chande momentum oscillator |
+| `Chandelier-exit.pine` | Quantitative Signal | Chandelier exit |
+| `Chop-zone.pine` | Quantitative Signal | Chop zone |
+| `Choppiness-index.pine` | Quantitative Signal | Choppiness index |
+| `Commodity-channel-index.pine` | Level & Breakout | Commodity channel index |
+| `Coppock-curve.pine` | Quantitative Signal | Coppock curve |
 | `Ichimoku-cloud.pine` | Trend & MA | Ichimoku cloud |
 | `Intraday-activity-profile.pine` | Session & Seasonality | Intraday activity profile |
 | `Rolling-period-high-low.pine` | Level & Breakout | Rolling-period high/low |
 | `Seasonality.pine` | Session & Seasonality | Seasonality Persistence |
 | `TrenVolumeProfile.pine` | Volume & Flow | Trend Volume Profile & Reversal |
 | `Volatility-cones.pine` | Volatility & Reversion | Volatility cones Breakout |
+| `Woodies-CCI.pine` | Momentum & Oscillator | Woodies CCI |

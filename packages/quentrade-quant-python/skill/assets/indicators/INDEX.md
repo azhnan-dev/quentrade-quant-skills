@@ -1,6 +1,6 @@
 # Indeks Indikator — Python Signal Bot (`def on_bar(ctx):`)
 
-Total 24 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
+Total 35 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
 
 | File | Kategori | Ringkasan |
 | --- | --- | --- |
@@ -22,9 +22,20 @@ Total 24 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel
 | `BBTrend.py` | Trend & MA | BBTrend Zero-Line Crossover |
 | `Bollinger-Bands-%b.py` | Volatility & Reversion | Bollinger Bands %b Reversion & Breakout |
 | `Bollinger-BandWidth.py` | Volatility & Reversion | Bollinger BandWidth Squeeze Breakout |
+| `Bollinger-Bars.py` | Volatility & Reversion | Bollinger Bars + Basis/Band Momentum |
+| `Chaikin-money-flow.py` | Volume & Flow | Chaikin Money Flow (CMF) Crossover |
+| `Chaikin-oscillator.py` | Momentum & Oscillator | Chaikin Oscillator Zero-Line Crossover |
+| `Chande-Kroll-stop.py` | Level & Breakout | Chande Kroll Stop Breakout & Trailing Stop |
+| `Chande-momentum-oscillator.py` | Momentum & Oscillator | Chande Momentum Oscillator (CMO) Zero-Line Cross |
+| `Chandelier-exit.py` | Level & Breakout | Chandelier Exit Breakout & Trailing Stop |
+| `Chop-zone.py` | Trend & MA | Chop Zone Angle Trend & Chop Filter |
+| `Choppiness-index.py` | Breadth & Regime | Choppiness Index (CHOP Regime Breakout) |
+| `Commodity-channel-index.py` | Level & Breakout | Commodity Channel Index (CCI + Smoothing MA Cross) |
+| `Coppock-curve.py` | Quantitative Signal | Coppock Curve Zero-Line Crossover |
 | `Ichimoku-cloud.py` | Trend & MA | Ichimoku Cloud (TK Cross + Kumo Filter) |
 | `Intraday-activity-profile.py` | Session & Seasonality | Intraday Activity Profile Breakout |
 | `Rolling-period-high-low.py` | Level & Breakout | Rolling Period High/Low Channel Breakout |
 | `Seasonality.py` | Session & Seasonality | Cyclical Seasonality Persistence & Drift |
 | `TrenVolumeProfile.py` | Volume & Flow | Trend Volume Profile (Rolling VWAP & Signal) |
 | `Volatility-cones.py` | Volatility & Reversion | Volatility Cones Contraction Breakout |
+| `Woodies-CCI.py` | Momentum & Oscillator | Woodies CCI (Zero-Line Cross & +100/-100 Hook) |

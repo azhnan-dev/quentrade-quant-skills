@@ -1,6 +1,6 @@
 # Katalog Indikator Quentrade
 
-Dokumen ini dibuat otomatis oleh `scripts/sync.js` dari `indicator/{python,rust,pine-script}` (24 keluarga indikator).
+Dokumen ini dibuat otomatis oleh `scripts/sync.js` dari `indicator/{python,rust,pine-script}` (35 keluarga indikator).
 
 ## Cara Menggunakan & Menggabungkan Indikator (Skala Ratusan Indikator)
 
@@ -34,9 +34,20 @@ Dokumen ini dibuat otomatis oleh `scripts/sync.js` dari `indicator/{python,rust,
 | BBTrend | Trend & MA | BBTrend Zero-Line Crossover | `BBTrend.py`, `BBTrend.rs`, `BBTrend.pine` |
 | Bollinger Band Width | Volatility & Reversion | Bollinger BandWidth Squeeze Breakout | `Bollinger-BandWidth.py`, `Bollinger-BandWidth.rs`, `Bollinger-BandWidth.pine` |
 | Bollinger Bands %b | Volatility & Reversion | Bollinger Bands %b Reversion & Breakout | `Bollinger-Bands-%b.py`, `Bollinger-Bands-%b.rs`, `Bollinger-Bands-%b.pine` |
+| Bollinger Bars | Volatility & Reversion | Bollinger Bars + Basis/Band Momentum | `Bollinger-Bars.py`, `Bollinger-Bars.rs`, `Bollinger-Bars.pine` |
+| Chaikin money flow | Volume & Flow | Chaikin Money Flow (CMF) Crossover | `Chaikin-money-flow.py`, `Chaikin-money-flow.rs`, `Chaikin-money-flow.pine` |
+| Chaikin oscillator | Momentum & Oscillator | Chaikin Oscillator Zero-Line Crossover | `Chaikin-oscillator.py`, `Chaikin-oscillator.rs`, `Chaikin-oscillator.pine` |
+| Chande Kroll stop | Level & Breakout | Chande Kroll Stop Breakout & Trailing Stop | `Chande-Kroll-stop.py`, `Chande-Kroll-stop.rs`, `Chande-Kroll-stop.pine` |
+| Chande momentum oscillator | Momentum & Oscillator | Chande Momentum Oscillator (CMO) Zero-Line Cross | `Chande-momentum-oscillator.py`, `Chande-momentum-oscillator.rs`, `Chande-momentum-oscillator.pine` |
+| Chandelier exit | Level & Breakout | Chandelier Exit Breakout & Trailing Stop | `Chandelier-exit.py`, `Chandelier-exit.rs`, `Chandelier-exit.pine` |
+| Chop zone | Trend & MA | Chop Zone Angle Trend & Chop Filter | `Chop-zone.py`, `Chop-zone.rs`, `Chop-zone.pine` |
+| Choppiness index | Breadth & Regime | Choppiness Index (CHOP Regime Breakout) | `Choppiness-index.py`, `Choppiness-index.rs`, `Choppiness-index.pine` |
+| Commodity channel index | Level & Breakout | Commodity Channel Index (CCI + Smoothing MA Cross) | `Commodity-channel-index.py`, `Commodity-channel-index.rs`, `Commodity-channel-index.pine` |
+| Coppock curve | Quantitative Signal | Coppock Curve Zero-Line Crossover | `Coppock-curve.py`, `Coppock-curve.rs`, `Coppock-curve.pine` |
 | Ichimoku cloud | Trend & MA | Ichimoku Cloud (TK Cross + Kumo Filter) | `Ichimoku-cloud.py`, `Ichimoku-cloud.rs`, `Ichimoku-cloud.pine` |
 | Intraday activity profile | Session & Seasonality | Intraday Activity Profile Breakout | `Intraday-activity-profile.py`, `Intraday-activity-profile.rs`, `Intraday-activity-profile.pine` |
 | Rolling period high low | Level & Breakout | Rolling Period High/Low Channel Breakout | `Rolling-period-high-low.py`, `Rolling-period-high-low.rs`, `Rolling-period-high-low.pine` |
 | Seasonality | Session & Seasonality | Cyclical Seasonality Persistence & Drift | `Seasonality.py`, `Seasonality.rs`, `Seasonality.pine` |
 | Tren Volume Profile | Volume & Flow | Trend Volume Profile (Rolling VWAP & Signal) | `TrenVolumeProfile.py`, `TrenVolumeProfile.rs`, `TrenVolumeProfile.pine` |
 | Volatility cones | Volatility & Reversion | Volatility Cones Contraction Breakout | `Volatility-cones.py`, `Volatility-cones.rs`, `Volatility-cones.pine` |
+| Woodies CCI | Momentum & Oscillator | Woodies CCI (Zero-Line Cross & +100/-100 Hook) | `Woodies-CCI.py`, `Woodies-CCI.rs`, `Woodies-CCI.pine` |
