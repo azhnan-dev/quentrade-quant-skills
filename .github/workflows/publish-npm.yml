@@ -100,6 +100,8 @@ jobs:
           PUBLISHED_LIST=""
           PUBLISHED_DIRS=""
           RELEASE_VERSION=""
+          ALL_NOTES=""
+          MAX_LOCAL_VER=""
 
           for PKG_DIR in packages/*; do
             [ -f "$PKG_DIR/package.json" ] || continue
@@ -122,28 +124,34 @@ jobs:
               SHOULD_PUBLISH=true
             fi
 
-            if [ "$SHOULD_PUBLISH" != "true" ]; then
-              echo "Skipping unchanged package $PKG_NAME@$LOCAL_VER"
-              continue
-            fi
-
-            TARGET_VER="$LOCAL_VER"
-            if [ -n "$EXISTS_LOCAL" ]; then
-              BASE_VER="$LOCAL_VER"
-              if [ -n "$NPM_VER" ] && semver_gt "$NPM_VER" "$LOCAL_VER"; then
-                BASE_VER="$NPM_VER"
+            CURRENT_VER="$LOCAL_VER"
+            if [ "$SHOULD_PUBLISH" = "true" ]; then
+              TARGET_VER="$LOCAL_VER"
+              if [ -n "$EXISTS_LOCAL" ]; then
+                BASE_VER="$LOCAL_VER"
+                if [ -n "$NPM_VER" ] && semver_gt "$NPM_VER" "$LOCAL_VER"; then
+                  BASE_VER="$NPM_VER"
+                fi
+                TARGET_VER="$(next_patch "$BASE_VER")"
+                (cd "$PKG_DIR" && npm version "$TARGET_VER" --no-git-tag-version)
               fi
-              TARGET_VER="$(next_patch "$BASE_VER")"
-              (cd "$PKG_DIR" && npm version "$TARGET_VER" --no-git-tag-version)
+
+              echo "Publishing $PKG_NAME@$TARGET_VER to npmjs.org..."
+              (cd "$PKG_DIR" && npm publish --access public)
+
+              CURRENT_VER="$TARGET_VER"
+              PUBLISHED_LIST="${PUBLISHED_LIST}- \`${PKG_NAME}@${TARGET_VER}\`\n"
+              PUBLISHED_DIRS="${PUBLISHED_DIRS} ${PKG_DIR}"
+              if [ -z "$RELEASE_VERSION" ] || semver_gt "$TARGET_VER" "$RELEASE_VERSION"; then
+                RELEASE_VERSION="$TARGET_VER"
+              fi
+            else
+              echo "Skipping unchanged package $PKG_NAME@$LOCAL_VER"
             fi
 
-            echo "Publishing $PKG_NAME@$TARGET_VER to npmjs.org..."
-            (cd "$PKG_DIR" && npm publish --access public)
-
-            PUBLISHED_LIST="${PUBLISHED_LIST}- \`${PKG_NAME}@${TARGET_VER}\`\n"
-            PUBLISHED_DIRS="${PUBLISHED_DIRS} ${PKG_DIR}"
-            if [ -z "$RELEASE_VERSION" ] || semver_gt "$TARGET_VER" "$RELEASE_VERSION"; then
-              RELEASE_VERSION="$TARGET_VER"
+            ALL_NOTES="${ALL_NOTES}- \`${PKG_NAME}@${CURRENT_VER}\`\n"
+            if [ -z "$MAX_LOCAL_VER" ] || semver_gt "$CURRENT_VER" "$MAX_LOCAL_VER"; then
+              MAX_LOCAL_VER="$CURRENT_VER"
             fi
           done
 
@@ -152,25 +160,25 @@ jobs:
           else
             echo "published_any=false" >> "$GITHUB_OUTPUT"
           fi
+          FINAL_RELEASE_VER="${RELEASE_VERSION:-$MAX_LOCAL_VER}"
+          FINAL_NOTES="${PUBLISHED_LIST:-$ALL_NOTES}"
           echo "published_dirs=${PUBLISHED_DIRS# }" >> "$GITHUB_OUTPUT"
-          echo "release_version=${RELEASE_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "release_version=${FINAL_RELEASE_VER}" >> "$GITHUB_OUTPUT"
           {
             echo "published_notes<<EOF"
-            printf "%b" "$PUBLISHED_LIST"
+            printf "%b" "$FINAL_NOTES"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
       - name: Publish scoped packages to GitHub Packages
-        if: steps.publish.outputs.published_any == 'true'
         env:
           GH_PKG_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PUBLISHED_DIRS: ${{ steps.publish.outputs.published_dirs }}
         run: |
           set -euo pipefail
           STAGE_ROOT="$(mktemp -d)"
           trap 'rm -rf "$STAGE_ROOT"' EXIT
 
-          for PKG_DIR in $PUBLISHED_DIRS; do
+          for PKG_DIR in packages/*; do
             [ -f "$PKG_DIR/package.json" ] || continue
             BASE_NAME="$(basename "$PKG_DIR")"
             DST="$STAGE_ROOT/$BASE_NAME"
@@ -215,7 +223,7 @@ jobs:
           fi
 
       - name: Create GitHub Release
-        if: steps.publish.outputs.published_any == 'true' && steps.publish.outputs.release_version != ''
+        if: steps.publish.outputs.release_version != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REL_VER: ${{ steps.publish.outputs.release_version }}
