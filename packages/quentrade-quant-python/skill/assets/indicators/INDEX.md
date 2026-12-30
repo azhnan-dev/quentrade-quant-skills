@@ -1,6 +1,6 @@
 # Indeks Indikator — Python Signal Bot (`def on_bar(ctx):`)
 
-Total 43 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
+Total 44 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
 
 | File | Kategori | Ringkasan |
 | --- | --- | --- |
@@ -40,6 +40,7 @@ Total 43 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel
 | `Exponential-moving-average.py` | Trend & MA | Exponential Moving Average (EMA) Crossover |
 | `Fisher-transform.py` | Quantitative Signal | Fisher Transform & Trigger Crossover |
 | `Historical-volatility.py` | Volatility & Reversion | Historical Volatility (HV Expansion Breakout) |
+| `Hull-moving-average.py` | Trend & MA | Hull Moving Average (HMA) Slope Turn |
 | `Ichimoku-cloud.py` | Trend & MA | Ichimoku Cloud (TK Cross + Kumo Filter) |
 | `Intraday-activity-profile.py` | Session & Seasonality | Intraday Activity Profile Breakout |
 | `Rolling-period-high-low.py` | Level & Breakout | Rolling Period High/Low Channel Breakout |

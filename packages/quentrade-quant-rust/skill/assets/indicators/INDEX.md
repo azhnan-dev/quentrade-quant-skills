@@ -1,6 +1,6 @@
 # Indeks Indikator — Rust Native DSL (`fn on_bar(ctx: &mut StrategyCtx)`)
 
-Total 43 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
+Total 44 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
 
 | File | Kategori | Ringkasan |
 | --- | --- | --- |
@@ -40,6 +40,7 @@ Total 43 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel
 | `Exponential-moving-average.rs` | Trend & MA | Exponential Moving Average (EMA) Crossover |
 | `Fisher-transform.rs` | Quantitative Signal | Fisher Transform & Trigger Crossover |
 | `Historical-volatility.rs` | Volatility & Reversion | Historical Volatility (HV Expansion Breakout) |
+| `Hull-moving-average.rs` | Trend & MA | Hull Moving Average (HMA) Slope Turn |
 | `Ichimoku-cloud.rs` | Trend & MA | Ichimoku Cloud |
 | `Intraday-activity-profile.rs` | Session & Seasonality | Intraday Activity Profile Breakout |
 | `Rolling-period-high-low.rs` | Level & Breakout | Rolling Period High/Low Breakout |

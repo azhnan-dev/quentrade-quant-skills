@@ -1,6 +1,6 @@
 # Katalog Indikator Quentrade
 
-Dokumen ini dibuat otomatis oleh `scripts/sync.js` dari `indicator/{python,rust,pine-script}` (44 keluarga indikator).
+Dokumen ini dibuat otomatis oleh `scripts/sync.js` dari `indicator/{python,rust,pine-script}` (45 keluarga indikator).
 
 ## Cara Menggunakan & Menggabungkan Indikator (Skala Ratusan Indikator)
 
@@ -53,6 +53,7 @@ Dokumen ini dibuat otomatis oleh `scripts/sync.js` dari `indicator/{python,rust,
 | Exponential moving average | Trend & MA | Exponential Moving Average (EMA) Crossover | `Exponential-moving-average.py`, `Exponential-moving-average.rs`, `Exponential-moving-average.pine` |
 | Fisher transform | Quantitative Signal | Fisher Transform & Trigger Crossover | `Fisher-transform.py`, `Fisher-transform.rs`, `Fisher-transform.pine` |
 | Historical volatility | Volatility & Reversion | Historical Volatility (HV Expansion Breakout) | `Historical-volatility.py`, `Historical-volatility.rs`, `Historical-volatility.pine` |
+| Hull moving average | Trend & MA | Hull Moving Average (HMA) Slope Turn | `Hull-moving-average.py`, `Hull-moving-average.rs`, `Hull-moving-average.pine` |
 | Ichimoku cloud | Trend & MA | Ichimoku Cloud (TK Cross + Kumo Filter) | `Ichimoku-cloud.py`, `Ichimoku-cloud.rs`, `Ichimoku-cloud.pine` |
 | Intraday activity profile | Session & Seasonality | Intraday Activity Profile Breakout | `Intraday-activity-profile.py`, `Intraday-activity-profile.rs`, `Intraday-activity-profile.pine` |
 | Rolling period high low | Level & Breakout | Rolling Period High/Low Channel Breakout | `Rolling-period-high-low.py`, `Rolling-period-high-low.rs`, `Rolling-period-high-low.pine` |

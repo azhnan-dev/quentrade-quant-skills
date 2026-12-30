@@ -1,6 +1,6 @@
 # Indeks Indikator — Pine Script v6 (`//@version=6` + Webhook)
 
-Total 44 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
+Total 45 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
 
 | File | Kategori | Ringkasan |
 | --- | --- | --- |
@@ -41,6 +41,7 @@ Total 44 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel
 | `Exponential-moving-average.pine` | Trend & MA | Exponential moving average |
 | `Fisher-transform.pine` | Quantitative Signal | Fisher transform |
 | `Historical-volatility.pine` | Volatility & Reversion | Historical volatility |
+| `Hull-moving-average.pine` | Trend & MA | Hull moving average |
 | `Ichimoku-cloud.pine` | Trend & MA | Ichimoku cloud |
 | `Intraday-activity-profile.pine` | Session & Seasonality | Intraday activity profile |
 | `Rolling-period-high-low.pine` | Level & Breakout | Rolling-period high/low |
