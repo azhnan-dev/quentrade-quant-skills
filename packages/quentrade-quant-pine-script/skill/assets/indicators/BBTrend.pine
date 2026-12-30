@@ -1,0 +1,83 @@
+//@version=6
+// Webhook URL: https://quentrade.com/api/v1/signal_bots/webhooks
+// TradingView Alert Condition: Any alert() function call
+strategy(
+    "BBTrend (Quentrade Webhook)",
+    shorttitle="BBTrend QT",
+    overlay=false,
+    pyramiding=0,
+    initial_capital=1000,
+    default_qty_type=strategy.percent_of_equity,
+    default_qty_value=95,
+    commission_type=strategy.commission.percent,
+    commission_value=0.05,
+    slippage=2,
+    timeframe="",
+    timeframe_gaps=true
+)
+
+shortLengthInput = input.int(20, "Short BB length", minval=1)
+longLengthInput = input.int(50, "Long BB length", minval=1)
+stdDevMultInput = input.float(2.0, "StdDev", minval=0.001)
+
+qtBotId     = input.string("", "Quentrade bot_id", group="Quentrade Webhook")
+qtSecret    = input.string("", "Quentrade secret", group="Quentrade Webhook")
+qtAlertMode = input.string("custom", "Alert Mode", options=["custom", "strategy"], group="Quentrade Webhook")
+qtMarket    = input.string("futures", "market_type", options=["futures", "spot"], group="Quentrade Webhook")
+qtQuoteAmt  = input.float(10.0, "quote_amount", minval=0.1, group="Quentrade Webhook")
+qtOrderType = input.string("market", "order_type", options=["market", "limit"], group="Quentrade Webhook")
+qtLeverage  = input.int(3, "leverage", minval=1, maxval=125, group="Quentrade Webhook")
+
+f_qt_msg(string customAction, string tvAction, string orderId, bool isEntry) =>
+    string s = '{"bot_id":"' + qtBotId + '","secret":"' + qtSecret + '"'
+    if qtAlertMode == "strategy"
+        s += ',"action":"' + tvAction + '","pair":"' + syminfo.ticker + '","order_id":"' + orderId + '"'
+    else
+        s += ',"action":"' + customAction + '","pair":"' + syminfo.ticker + '","market_type":"' + qtMarket + '","order_type":"' + qtOrderType + '"'
+        if isEntry
+            s += ',"quote_amount":' + str.tostring(qtQuoteAmt, "#.########")
+            if qtOrderType == "limit"
+                s += ',"price":' + str.tostring(close)
+            if qtMarket == "futures"
+                s += ',"leverage":' + str.tostring(qtLeverage)
+    s + '}'
+
+[shortMiddle, shortUpper, shortLower] = ta.bb(close, shortLengthInput, stdDevMultInput)
+[longMiddle, longUpper, longLower] = ta.bb(close, longLengthInput, stdDevMultInput)
+
+BBTrend = (math.abs(shortLower - longLower) - math.abs(shortUpper - longUpper)) / shortMiddle * 100
+
+posColorStrong = color.new(#089981, 25)
+negColorStrong = color.new(#F23645, 25)
+posColorWeak = color.new(#089981, 50)
+negColorWeak = color.new(#F23645, 50)
+
+histColor = switch true
+    BBTrend > 0 and BBTrend >= BBTrend[1] => posColorStrong
+    BBTrend > 0 and BBTrend < BBTrend[1] => posColorWeak
+    BBTrend < 0 and BBTrend > BBTrend[1] => negColorWeak
+    BBTrend < 0 and BBTrend <= BBTrend[1] => negColorStrong
+    true => posColorWeak
+
+plot(BBTrend, "BBTrend", style=plot.style_columns, color=histColor)
+hline(0, "Zero line")
+
+int maxLen    = math.max(shortLengthInput, longLengthInput)
+bool ready    = barstate.isconfirmed and bar_index >= maxLen and not na(BBTrend) and not na(BBTrend[1])
+bool longSig  = ready and BBTrend[1] <= 0.0 and BBTrend > 0.0
+bool shortSig = ready and BBTrend[1] >= 0.0 and BBTrend < 0.0
+
+if longSig
+    if strategy.position_size < 0
+        strategy.close("S")
+        alert(f_qt_msg("exit_short", "buy", "XS", false), alert.freq_once_per_bar_close)
+    if strategy.position_size <= 0
+        strategy.entry("L", strategy.long)
+        alert(f_qt_msg("entry_long", "buy", "L", true), alert.freq_once_per_bar_close)
+else if shortSig
+    if strategy.position_size > 0
+        strategy.close("L")
+        alert(f_qt_msg("exit_long", "sell", "XL", false), alert.freq_once_per_bar_close)
+    if qtMarket == "futures" and strategy.position_size >= 0
+        strategy.entry("S", strategy.short)
+        alert(f_qt_msg("entry_short", "sell", "S", true), alert.freq_once_per_bar_close)
