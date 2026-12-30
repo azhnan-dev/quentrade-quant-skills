@@ -1,6 +1,7 @@
 # Validasi Backtest
 
 ## Urutan
+
 1. Bekukan data: sumber, rentang, zona waktu UTC, cara menangani celah.
 2. Tulis biaya: fee tier nyata, spread, slippage, funding.
 3. Pisahkan data sebelum melihat hasil. Sisakan satu holdout yang hanya dipakai sekali.
@@ -9,11 +10,13 @@
 6. Jalankan `validate.py`, lalu ulangi dengan `--extra-cost-bps`.
 
 ## Membaca hasil
+
 * `deflated_sharpe` adalah probabilitas, bukan Sharpe. Ambang ketat yang umum 0,95.
 * Jika `sr_std_is_assumption` true, DSR hanya perkiraan kasar.
 * Bootstrap mengasumsikan distribusi trade ke depan mirip sampel; rezim baru bisa lebih buruk.
 
 ## Jebakan
+
 * Fill limit saat harga hanya menyentuh level: antrean belum tentu terisi.
 * Intrabar tidak diketahui dari OHLC: anggap stop kena lebih dulu.
 * Survivorship: hanya menguji koin yang masih hidup.

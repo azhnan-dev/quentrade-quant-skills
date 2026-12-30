@@ -21,6 +21,27 @@ for (const name of fs.readdirSync(root)) {
   for (const ref of md.match(/(references|scripts|assets)\/[\w.\-]+/g)) {
     assert.ok(fs.existsSync(path.join(root, name, 'skill', ref)), `${name}: ${ref} hilang`);
   }
+  const catalogPath = path.join(home, '.claude', 'skills', name, 'references', 'indicator-catalog.md');
+  assert.ok(fs.existsSync(catalogPath), `${name}: references/indicator-catalog.md belum terpasang`);
+
+  const langByPkg = {
+    'quentrade-quant-python': ['python', '.py'],
+    'quentrade-quant-rust': ['rust', '.rs'],
+    'quentrade-quant-pine-script': ['pine-script', '.pine'],
+  };
+  if (langByPkg[name]) {
+    const [lang, ext] = langByPkg[name];
+    const srcIndicators = fs.readdirSync(path.join(root, '..', 'indicator', lang)).filter((f) => f.endsWith(ext));
+    assert.ok(srcIndicators.length > 0, `${lang} indikator kosong`);
+    const installedIdx = path.join(home, '.claude', 'skills', name, 'assets', 'indicators', 'INDEX.md');
+    assert.ok(fs.existsSync(installedIdx), `${name}: assets/indicators/INDEX.md belum terpasang`);
+    for (const file of srcIndicators) {
+      assert.ok(
+        fs.existsSync(path.join(home, '.gemini', 'config', 'skills', name, 'assets', 'indicators', file)),
+        `${name}: indikator ${file} gagal terpasang`
+      );
+    }
+  }
   assert.strictEqual(run(['uninstall'], env), 0);
   assert.ok(!fs.existsSync(at('.claude', 'skills')));
 

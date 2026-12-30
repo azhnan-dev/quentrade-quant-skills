@@ -1,7 +1,7 @@
 //@version=6
 // TEMPLATE struktur, bukan strategi yang sudah terbukti untung. Delta di sini PROXY
 // dari candle intrabar, bukan order flow asli.
-// Alert: pesan = {{strategy.order.alert_message}} , mode bot Quentrade = Sinyal Kustom.
+// Alert: Condition = "Any alert() function call" (via alert()), mode bot Quentrade = Sinyal Kustom.
 // Secret ikut terkirim dalam pesan: jangan publikasikan chart atau tangkapan layar setelan.
 strategy("Quentrade HTF Delta Breakout (template)", overlay = true, pyramiding = 0,
      initial_capital = 1000, default_qty_type = strategy.fixed,
@@ -61,16 +61,22 @@ if longSig or shortSig
 qty = strategy.equity * riskPct / (atr * atrMult + close * costPct)
 
 if longSig
-    strategy.entry("L", strategy.long, qty = qty, alert_message = f_msg("entry_long", true))
+    strategy.entry("L", strategy.long, qty = qty)
+    alert(f_msg("entry_long", true), alert.freq_once_per_bar_close)
 if shortSig
-    strategy.entry("S", strategy.short, qty = qty, alert_message = f_msg("entry_short", true))
+    strategy.entry("S", strategy.short, qty = qty)
+    alert(f_msg("entry_short", true), alert.freq_once_per_bar_close)
 
 // Dipasang sejak bar sinyal supaya posisi terlindungi mulai bar pengisian
 ticks = math.round(stopDist / syminfo.mintick)
 if longSig or strategy.position_size > 0
-    strategy.exit("XL", "L", loss = ticks, profit = math.round(ticks * rr), alert_message = f_msg("exit_long", false))
+    strategy.exit("XL", "L", loss = ticks, profit = math.round(ticks * rr))
 if shortSig or strategy.position_size < 0
-    strategy.exit("XS", "S", loss = ticks, profit = math.round(ticks * rr), alert_message = f_msg("exit_short", false))
+    strategy.exit("XS", "S", loss = ticks, profit = math.round(ticks * rr))
+if barstate.isconfirmed and strategy.position_size == 0 and strategy.position_size[1] > 0
+    alert(f_msg("exit_long", false), alert.freq_once_per_bar_close)
+if barstate.isconfirmed and strategy.position_size == 0 and strategy.position_size[1] < 0
+    alert(f_msg("exit_short", false), alert.freq_once_per_bar_close)
 
 plot(hh, "Range high", color.teal)
 plot(ll, "Range low", color.maroon)

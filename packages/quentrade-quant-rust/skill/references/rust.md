@@ -1,29 +1,81 @@
-# Arsitektur Rust
+# Panduan Rust Quentrade
 
+## Jalur 1 — Signal Bot Native Rust DSL (`?view=Signal+Bot`)
+
+Strategi di drawer Strategy Builder dijalankan langsung oleh Rust Backtester Quentrade tanpa `cargo` lokal pengguna:
+
+```rust
+const TP_PCT: f64 = 2.5;
+const SL_PCT: f64 = 1.2;
+
+fn rolling_vwap(ctx: &mut StrategyCtx, len: i64, shift: i64) -> f64 {
+    let mut pv = 0.0;
+    let mut vv = 0.0;
+    for i in 0..len {
+        let off = i + shift;
+        let hlc3 = (ctx.high_at(off) + ctx.low_at(off) + ctx.close_at(off)) / 3.0;
+        let v = ctx.volume_at(off);
+        pv += hlc3 * v;
+        vv += v;
+    }
+    if vv <= 1e-9 {
+        return ctx.close_at(shift);
+    }
+    pv / vv
+}
+
+fn on_bar(ctx: &mut StrategyCtx) {
+    if ctx.bar_index() < 25.0 {
+        return;
+    }
+
+    // Manajemen risiko & Take Profit eksplisit di dalam strategi
+    if ctx.is_long() > 0.0 && (ctx.pnl_pct() >= TP_PCT || ctx.pnl_pct() <= -SL_PCT) {
+        ctx.exit_long();
+        return;
+    }
+    if ctx.is_short() > 0.0 && (ctx.pnl_pct() >= TP_PCT || ctx.pnl_pct() <= -SL_PCT) {
+        ctx.exit_short();
+        return;
+    }
+
+    let vwap_now = rolling_vwap(ctx, 14, 0);
+    let rsi = ctx.rsi(14);
+    if ctx.crossover_ema(9, 21) > 0.0 && ctx.close() > vwap_now && rsi < 70.0 {
+        if ctx.is_short() > 0.0 {
+            ctx.exit_short();
+        }
+        if ctx.is_long() == 0.0 {
+            ctx.enter_long();
+        }
+    } else if ctx.crossunder_ema(9, 21) > 0.0 && ctx.close() < vwap_now && rsi > 30.0 {
+        if ctx.is_long() > 0.0 {
+            ctx.exit_long();
+        }
+        if ctx.is_short() == 0.0 {
+            ctx.enter_short();
+        }
+    }
+}
 ```
+
+Aturan wajib Native Rust DSL:
+
+- Mendukung fungsi top-level `fn on_bar(ctx: &mut StrategyCtx)`, fungsi helper `fn` (menerima skalar atau `&mut StrategyCtx`), `const`, serta `use quentrade::prelude::*;` / `std::f64::*`.
+- Tipe variabel primitif: `f64`, `f32`, `i64`, `i32`, `usize`, `isize`, `bool` (termasuk cast `as f64`, `as usize`).
+- Mendukung `for i in 0..n` / `0..=n`, `while`, `break;`, `continue;`, `return [val];`, dan `ctx.set("key", val)` / `ctx.get("key", default)` untuk menyimpan state lintas bar. Dilarang `struct`, `enum`, `impl`, `trait`, `async fn`, `loop {}`, `unsafe`, atau `println!`.
+- Gunakan `.abs()`, `.sqrt()`, `.round()`, `.floor()`, `.ceil()`, `.ln()`, `.exp()`, `.powf()`, `.powi()`, `.max(x)`, `.min(x)`, `.clamp(lo, hi)` pada nilai numerik, serta 55+ indikator `ctx.*` bawaan (daftar lengkap di `references/quentrade-integration.md`).
+- Wajib memanggil `ctx.enter_long()` atau `ctx.enter_short()` minimal sekali. Jika ingin TP/SL tanpa bergantung pada setting toolbar, cek `ctx.pnl_pct()` atau ATR stop sebelum logika entry.
+
+---
+
+## Jalur 2 — Arsitektur Executor Rust Eksternal
+
+```text
 ws market data -> book/trade state -> features -> signal -> risk gate -> executor -> Quentrade
                           \-> recorder (data untuk backtest dan replay)
 ```
 
-## Aturan
-* Satu task per koneksi, channel bounded. Jika konsumen tertinggal, tandai state basi; jangan diam-diam membuang update book.
-* Reconnect dengan backoff, lalu snapshot ulang dan cek nomor urut. Selama belum sinkron, dilarang entry.
-* Ping/pong sesuai dokumentasi tiap exchange.
-* Angka harga dan qty order: gunakan desimal eksak (misalnya `rust_decimal`) dan bulatkan ke tick/step size. `f64` cukup untuk fitur statistik.
-* Tidak ada `unwrap()` pada data dari jaringan.
-* Backtest memakai kode fitur dan sinyal yang sama dengan live (replay rekaman).
-
-## Kirim sinyal
-Tambahkan `reqwest` (fitur json) dan `tokio`, sesuaikan versi dengan toolchain proyek.
-
-```rust
-signal.validate()?;
-if live && sent.insert(signal_id) {
-    client.post(WEBHOOK_URL).timeout(Duration::from_secs(10))
-        .json(&signal).send().await?.error_for_status()?;
-}
-```
-
-Tidak ada retry otomatis. Secret dari `std::env::var("QUENTRADE_SECRET")`.
-
-Webhook HTTP menambah latensi. Strategi yang edge-nya hanya milidetik (market making, latency arbitrage) tidak cocok lewat jalur ini.
+- Satu task per koneksi, channel bounded. Reconnect dengan backoff + resync snapshot sebelum entry.
+- Gunakan desimal eksak (`rust_decimal`) untuk harga/qty order; `unwrap()` dilarang pada data jaringan.
+- Payload dikirim lewat HTTP `POST https://quentrade.com/api/v1/signal_bots/webhooks` tanpa retry otomatis saat timeout. Secret hanya dari `std::env::var("QUENTRADE_SECRET")`.

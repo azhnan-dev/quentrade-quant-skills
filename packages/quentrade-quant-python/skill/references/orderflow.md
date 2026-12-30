@@ -1,6 +1,7 @@
 # Order Flow, Order Book, Delta Volume, HTF, Gamma
 
 ## Daftar isi
+
 1. Volume delta dan CVD
 2. Absorption dan divergensi
 3. Order book: imbalance, microprice, OFI
@@ -12,7 +13,7 @@
 
 ## 1. Volume delta dan CVD
 
-```
+```text
 delta = sum(qty trade dengan agresor beli) - sum(qty trade dengan agresor jual)
 CVD   = akumulasi delta sejak titik anchor (sesi, hari UTC, atau event)
 delta_ratio = delta / total_volume        (rentang -1 sampai 1)
@@ -27,7 +28,7 @@ Deduplikasi dengan trade id. Setelah reconnect, isi celah lewat REST atau tandai
 * Absorption: |z(delta)| tinggi, tetapi |return| kecil. Agresor diserap limit order.
 * Divergensi: harga membuat high baru, CVD tidak. Ini konteks, bukan sinyal entry tunggal.
 
-```
+```text
 z(x_t) = (x_t - mean(x_{t-n..t-1})) / std(x_{t-n..t-1})
 ```
 
@@ -35,20 +36,21 @@ Jendela statistik tidak boleh mengikutsertakan bar yang sedang dinilai.
 
 ## 3. Order book
 
-```
+```text
 imbalance_N = (sum bid_qty_N - sum ask_qty_N) / (sum bid_qty_N + sum ask_qty_N)
 microprice  = (ask_px * bid_qty + bid_px * ask_qty) / (bid_qty + ask_qty)
 ```
 
 OFI (Cont, Kukanov, Stoikov) pada level terbaik, antar update n-1 ke n:
 
-```
+```text
 e_n =  [Pb_n >= Pb_n-1] * qb_n  -  [Pb_n <= Pb_n-1] * qb_n-1
      - [Pa_n <= Pa_n-1] * qa_n  +  [Pa_n >= Pa_n-1] * qa_n-1
 OFI = sum e_n pada jendela waktu
 ```
 
 Kebersihan data book:
+
 * Bangun book lokal dari snapshot + update, cek nomor urut atau checksum sesuai dokumentasi exchange. Jika ada celah, buang book dan ambil snapshot ulang.
 * Dinding besar bisa dibatalkan sebelum tersentuh (spoofing). Ukur umur level dan bandingkan dengan trade yang benar-benar terjadi.
 * Prediksi dari book biasanya berumur sangat pendek. Bandingkan dengan latensi dan biaya sebelum dipakai.
@@ -56,7 +58,7 @@ Kebersihan data book:
 
 ## 4. Impact
 
-```
+```text
 delta_mid = lambda * signed_volume + error
 ```
 
@@ -76,7 +78,7 @@ HTF menentukan izin arah, LTF menentukan timing. Contoh pasangan: 4H untuk 15m, 
 
 ### 7a. Gamma exposure opsi (GEX)
 
-```
+```text
 GEX_strike = gamma * open_interest * ukuran_kontrak * spot^2 * 0.01 * tanda
 ```
 
@@ -86,7 +88,7 @@ Data hanya bermakna untuk aset dengan pasar opsi likuid (terutama BTC dan ETH), 
 
 ### 7b. Gamma sebagai risk aversion (Avellaneda-Stoikov)
 
-```
+```text
 reservation = s - q * g * sigma^2 * (T - t)
 spread_total = g * sigma^2 * (T - t) + (2 / g) * ln(1 + g / k)
 ```

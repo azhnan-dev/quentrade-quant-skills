@@ -1,12 +1,63 @@
-# Alur Riset Python
+# Panduan Python Quentrade
 
-```
-collector -> penyimpanan (parquet/DB) -> fitur -> label/sinyal -> backtest -> validasi -> paper -> live
+## Jalur 1 — Signal Bot Strategy Builder (`?view=Signal+Bot`)
+
+Gunakan template ini saat pengguna ingin langsung copy-paste atau backtest di drawer Strategy Builder Quentrade:
+
+```python
+import math
+
+TP_PCT = 2.5
+SL_PCT = 1.2
+
+
+def _rolling_vwap(ctx, length, shift=0):
+    pv = 0.0
+    vv = 0.0
+    for i in range(length):
+        off = i + shift
+        hlc3 = (ctx.high_at(off) + ctx.low_at(off) + ctx.close_at(off)) / 3.0
+        vol = ctx.volume_at(off)
+        pv += hlc3 * vol
+        vv += vol
+    return ctx.close_at(shift) if vv <= 1e-9 else pv / vv
+
+
+def on_bar(ctx):
+    if ctx.bar_index() < 25:
+        return
+
+    if ctx.is_long() and (ctx.pnl_pct() >= TP_PCT or ctx.pnl_pct() <= -SL_PCT):
+        ctx.exit_long()
+        return
+    if ctx.is_short() and (ctx.pnl_pct() >= TP_PCT or ctx.pnl_pct() <= -SL_PCT):
+        ctx.exit_short()
+        return
+
+    vwap_now = _rolling_vwap(ctx, 14, 0)
+    rsi = ctx.rsi(14)
+
+    if ctx.crossover_ema(9, 21) and ctx.close() > vwap_now and rsi < 70.0:
+        if ctx.is_short():
+            ctx.exit_short()
+        if not ctx.is_long():
+            ctx.enter_long()
+    elif ctx.crossunder_ema(9, 21) and ctx.close() < vwap_now and rsi > 30.0:
+        if ctx.is_long():
+            ctx.exit_long()
+        if not ctx.is_short():
+            ctx.enter_short()
 ```
 
-* Simpan timestamp exchange dan timestamp terima. Semua UTC.
-* Resample dengan `label` dan `closed` yang jelas; `merge_asof(direction="backward")` berdasarkan waktu tutup untuk HTF.
-* Rolling statistik: `x.shift(1).rolling(n)` agar bar berjalan tidak ikut.
-* `ccxt` memudahkan banyak exchange, tetapi tidak semua exchange Quentrade tentu tersedia. Cek `ccxt.exchanges` saat itu dan `exchange.has`.
-* Data trade dari ccxt memakai `side`; verifikasi terhadap data mentah bahwa itu sisi taker.
-* Jalankan `scripts/quentrade_client.py` dalam dry-run dulu. Penanda sinyal terkirim harus disimpan permanen di produksi.
+Cek daftar method `ctx.*` lengkap di `references/quentrade-integration.md`. Sandbox Python 3.11 AST mengizinkan stdlib `math`, `statistics`, `collections`, `dataclasses`, `typing`, `itertools`, `functools`, helper `def`, `@dataclass`, `for`/`while` (terjaga loop guard), serta `ctx.set`/`ctx.get`. Setiap strategi **wajib** memanggil minimal satu `ctx.enter_long()` atau `ctx.enter_short()`, dan sertakan TP/SL (`ctx.pnl_pct()` atau ATR stop) bila tidak memakai parameter `TP%`/`SL%` toolbar. Dilarang modul I/O/jaringan (`os`, `sys`, `pandas`, `requests`), `async def`, `with`, `open()`, `print()`, `eval()`, atau dunder attributes.
+
+## Jalur 2 — Pipeline Riset & Webhook Eksternal
+
+```text
+collector -> penyimpanan (parquet/DB) -> fitur -> label/sinyal -> backtest -> validasi -> dry-run -> live
+```
+
+- Simpan timestamp exchange dan terima (semua UTC).
+- Resample dengan `label` dan `closed` yang jelas; `merge_asof(direction="backward")` memakai `close_time` untuk HTF.
+- Rolling statistik wajib `x.shift(1).rolling(n)` agar tidak look-ahead.
+- Jalankan `scripts/quentrade_client.py` dalam mode dry-run (`QUENTRADE_LIVE=1` hanya saat live eksplisit).

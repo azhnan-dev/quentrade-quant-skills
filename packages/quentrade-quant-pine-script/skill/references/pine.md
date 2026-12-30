@@ -1,24 +1,36 @@
-# Aturan Pine Script v6
+# Aturan Pine Script v6 + Webhook Quentrade
 
 ## Non-repaint
-* HTF: `request.security(syminfo.tickerid, htf, expr[1], lookahead = barmerge.lookahead_on)`. Offset [1] wajib bila memakai lookahead_on.
-* Sinyal dikonfirmasi di `barstate.isconfirmed`. Pivot baru diketahui setelah bar kanannya lengkap.
-* Jangan memakai `calc_on_every_tick` untuk hasil yang harus sama antara historis dan live.
 
-## Batas Pine
-* Tidak ada order book (imbalance, microprice, OFI) dan tidak ada option chain (GEX). Jika strategi membutuhkannya, gunakan skill Python atau Rust.
-* Delta dari `request.security_lower_tf` adalah proxy dari arah candle intrabar. Riwayat intrabar terbatas, jadi bar lama bisa tanpa sinyal.
-* Jika referensi Pine terbaru menyediakan data footprint untuk paket pengguna, cek dokumentasinya dulu; jangan menulis fungsi dari ingatan.
+* HTF: `request.security(syminfo.tickerid, htf, expr[1], lookahead = barmerge.lookahead_on)`. Offset `[1]` wajib bila memakai `lookahead_on`.
+* Sinyal dikonfirmasi di `barstate.isconfirmed`. Jangan memakai `calc_on_every_tick = true`.
+* Jangan memakai `tile.chart` / `tile.table` di dalam `strategy()`, karena objek tile hanya untuk `indicator()`. Gunakan `plot()` dan `hline()` standar.
+
+## Integrasi Webhook Quentrade (Wajib di setiap `strategy()`)
+
+* URL Webhook di TradingView Alert: `https://quentrade.com/api/v1/signal_bots/webhooks`
+* Trigger Alert di TradingView: **Any alert() function call** menggunakan `alert(f_qt_msg(...), alert.freq_once_per_bar_close)` (atau `{{strategy.order.alert_message}}` pada `strategy.exit`).
+* Sertakan grup input `"Quentrade Webhook"`: `qtBotId`, `qtSecret`, `qtAlertMode` (`"custom"` / `"strategy"`), `qtMarket` (`"futures"` / `"spot"`), `qtQuoteAmt`, `qtOrderType` (`"market"` / `"limit"`), `qtLeverage`.
+* Guard Spot: jangan memanggil `entry_short` bila `qtMarket == "spot"`.
+* Jangan sertakan `quote_amount` pada payload `exit_long` / `exit_short`; pada `order_type == "limit"`, wajib sertakan `price`.
+
+```pine
+f_qt_msg(string customAction, string tvAction, string orderId, bool isEntry) =>
+    string s = '{"bot_id":"' + qtBotId + '","secret":"' + qtSecret + '"'
+    if qtAlertMode == "strategy"
+        s += ',"action":"' + tvAction + '","pair":"' + syminfo.ticker + '","order_id":"' + orderId + '"'
+    else
+        s += ',"action":"' + customAction + '","pair":"' + syminfo.ticker + '","market_type":"' + qtMarket + '","order_type":"' + qtOrderType + '"'
+        if isEntry
+            s += ',"quote_amount":' + str.tostring(qtQuoteAmt, "#.########")
+            if qtOrderType == "limit"
+                s += ',"price":' + str.tostring(close)
+            if qtMarket == "futures"
+                s += ',"leverage":' + str.tostring(qtLeverage)
+    s + '}'
+```
 
 ## Backtest
-* Selalu isi commission dan slippage; default strategy adalah tanpa biaya.
-* Order market diisi di open bar berikutnya. Stop dan target dalam satu bar ditentukan emulator broker, bisa berbeda dari kenyataan; periksa dengan Bar Magnifier bila tersedia.
-* Funding dan likuidasi futures tidak dihitung.
 
-## Alert Quentrade
-* Sinyal Kustom: pesan alert `{{strategy.order.alert_message}}`, tiap order memberi `alert_message` JSON sendiri.
-* Mode Strategi TradingView: pakai JSON placeholder di quentrade-integration.md, tanpa quantity.
-* Buat ulang alert setiap kali script atau input berubah, karena alert memakai salinan saat dibuat.
-* Exit yang dikelola Quentrade (TP/SL dashboard) dan exit dari Pine bisa bertabrakan; pilih satu sebagai utama.
-
-Script tidak bisa dikompilasi di luar TradingView: nyatakan belum dikompilasi sampai pengguna menempelkannya di Pine Editor, lalu perbaiki dari pesan error.
+* Selalu isi `commission_type = strategy.commission.percent`, `commission_value` (mis. `0.05`), dan `slippage`.
+* Buat ulang alert di TradingView setiap kali kode atau input berubah.

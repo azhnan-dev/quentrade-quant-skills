@@ -1,38 +1,46 @@
 ---
 name: quentrade-quant-rust
 description: >-
-  Quantitative trading kripto dalam Rust untuk Quentrade: order flow, order book, delta/CVD, OFI, HTF, risk engine, eksekusi webhook. Gunakan setiap kali pengguna meminta bot, strategi, scalping, scanner, executor, atau market data WebSocket kripto dalam Rust, termasuk bila hanya menyebut exchange (Binance, Indodax, Bybit, OKX, dll) atau Quentrade tanpa kata quant.
+  Quantitative trading kripto dalam Rust untuk Quentrade: Signal Bot Strategy Builder Native Rust DSL (`fn on_bar(ctx: &mut StrategyCtx)` di `?view=Signal+Bot`), order flow, order book, delta/CVD, OFI, HTF, risk engine, eksekusi webhook. Gunakan setiap kali pengguna meminta strategi Rust untuk Signal Bot Quentrade, scanner, executor, atau market data WebSocket kripto dalam Rust.
 ---
 
 # quentrade-quant-rust
 
-Membangun strategi dan eksekutor Rust yang bisa diuji dan aman disambungkan ke Quentrade.
+Membangun strategi Rust baik untuk **Quentrade Signal Bot IDE (`?view=Signal+Bot`)** maupun eksekutor Rust mandiri berlatensi rendah.
+
+## Pilih jalur sesuai kebutuhan pengguna
+
+1. **Jalankan langsung di Signal Bot IDE (`?view=Signal+Bot`)**:
+   - Wajib `fn on_bar(ctx: &mut StrategyCtx) { ... }` dengan minimal satu `ctx.enter_long()` atau `ctx.enter_short()`.
+   - Patuhi spesifikasi Native Rust DSL di `references/rust.md` & `references/quentrade-integration.md` (mendukung helper `fn`, `for`/`while`, `const`, cast `as`, `ctx.set`/`get`, dan 55+ indikator `ctx.*`; dilarang `struct`, `impl`, `loop {}`, `unsafe`, `println!`).
+   - Pastikan manajemen risiko & exit jelas (`TP%`/`SL%` toolbar atau cek `ctx.pnl_pct()` / invalidasi di dalam `on_bar`) agar strategi tidak hanya membalik posisi tanpa stop/target kecuali memang pure reversal.
+   - Rujuk contoh siap pakai di `assets/indicators/INDEX.md` dan `assets/indicators/`.
+2. **Bot / Executor Rust eksternal**:
+   - Mulai dari crate `assets/quant-core/` dan jalankan `cargo test` sebelum diserahkan.
+
+## Komposisi Multi-Indikator (Ratusan Contoh Terpasang)
+
+1. Buka `references/indicator-catalog.md` dan `assets/indicators/INDEX.md` terlebih dahulu untuk memindai seluruh indikator yang tersedia berdasarkan kategori.
+2. Pilih **2–4 indikator pelengkap lintas peran** (izin arah `Trend & MA` / `Breadth & Regime`, level `Level & Breakout`, pemicu `Volume & Flow` / `Volatility & Reversion`) dan baca hanya file `.rs` terpilih di `assets/indicators/`.
+3. Satukan logika perhitungannya di dalam satu `fn on_bar(ctx: &mut StrategyCtx)` agar tetap lolos batas Native Rust DSL dan siap di-backtest instan.
 
 ## Aturan keras
+
 1. Jalankan `references/quant-protocol.md` berurutan. Tulis kartu hipotesis dan hitung winrate impas sebelum kode.
-2. Jangan mengarang angka performa, endpoint, atau fungsi library. Yang belum diuji ditulis "belum diuji".
-3. Jangan menjanjikan profit, winrate, atau jumlah trade. Jika diminta, jelaskan matematikanya lalu bangun cara mengujinya.
-4. Candle tidak berisi order flow. Nyatakan jika sebuah fitur hanya proxy.
-5. Mode kirim default dry-run; secret tidak pernah ditulis di kode.
-6. Kode fitur dan sinyal yang sama dipakai backtest dan live. Jalankan `cargo test` sebelum menyerahkan.
+2. Jangan mengarang method `ctx` atau performa yang belum diuji.
+3. Jangan menjanjikan profit, winrate, atau jumlah trade.
+4. Candle tidak berisi order flow; nyatakan bila memakai proxy candle/volume.
+5. Mode kirim webhook default dry-run; secret dari `QUENTRADE_SECRET`.
 
 ## Referensi (baca saat diperlukan)
+
 | File | Baca ketika |
 | --- | --- |
 | references/quant-protocol.md | selalu, di awal |
+| references/quentrade-integration.md | menulis `fn on_bar(ctx: &mut StrategyCtx)` atau webhook |
 | references/orderflow.md | ada order flow, book, delta, HTF, funding, atau gamma |
-| references/exchanges.json | mengambil data atau memilih exchange; normalisasi sisi taker dan satuan kontrak |
-| references/quentrade-integration.md | membuat sinyal atau eksekusi |
-| references/rust.md | merancang arsitektur, WebSocket, pengiriman sinyal |
-| assets/quant-core/ | crate awal: fitur order flow, risiko, payload Quentrade. Salin ke proyek, jangan ditulis ulang |
-
-## Alur kerja
-1. Periksa proyek yang ada dan versi toolchain.
-2. Kartu hipotesis dan cek biaya.
-3. Data layer per exchange dengan adapter terpisah, keluaran dinormalisasi (qty base, sisi taker, UTC).
-4. Fitur dan sinyal murni (tanpa I/O) disertai unit test.
-5. Risk gate, lalu executor dry-run.
-6. Rekam data, replay, validasi (skill quentrade-quant-backtesting bila terpasang).
-
-## Hasil yang diserahkan
-Kartu hipotesis, kode, status uji, asumsi biaya, kelemahan, payload Quentrade.
+| references/exchanges.json | memilih exchange dan satuan kontrak |
+| references/rust.md | memahami aturan Native Rust DSL vs arsitektur eksternal |
+| references/indicator-catalog.md | melihat katalog seluruh indikator & aturan penggabungan berlapis |
+| assets/indicators/INDEX.md | indeks & contoh indikator Native Rust DSL siap pakai |
+| assets/quant-core/ | crate starter eksternal (order flow, risk, webhook payload) |

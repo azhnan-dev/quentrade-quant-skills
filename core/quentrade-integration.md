@@ -1,18 +1,64 @@
 # Integrasi Quentrade Signal Bot
 
-Endpoint: `POST https://quentrade.com/api/v1/signal_bots/webhooks`
-Sumber: dokumentasi Signal Bot Quentrade. Jika dokumentasi terbaru berbeda, ikuti dokumentasi terbaru.
+Quentrade mendukung dua alur strategi: **Strategy Builder IDE bawaan (`?view=Signal+Bot`)** dan **Webhook (`POST https://quentrade.com/api/v1/signal_bots/webhooks`)**.
 
-## Dua mode, jangan dicampur
+---
 
-### Sinyal Kustom (disarankan, aksi eksplisit)
+## Jalur 1 — Signal Bot Strategy Builder (`?view=Signal+Bot`)
+
+Kode Python maupun Rust diuji dan dijalankan per candle oleh sandbox Quentrade melalui endpoint:
+
+- Validasi: `POST /api/v1/bots/signal/strategies/validate`
+- Backtest: `POST /api/v1/bots/signal/strategies/backtest`
+- Simpan / Daftar: `GET/POST/PUT/DELETE /api/v1/bots/signal/strategies`
+
+### Aturan Sandbox Python (`def on_bar(ctx):`)
+
+- Wajib mendefinisikan `def on_bar(ctx):` sebagai entrypoint synchronous (atau method `on_bar(self, ctx)` pada class strategi).
+- Wajib memanggil minimal satu aksi entry (`ctx.enter_long()` atau `ctx.enter_short()`).
+- Modul stdlib yang diizinkan: `math`, `statistics`, `collections`, `dataclasses`, `typing`, `itertools`, `functools`. Dilarang I/O, jaringan, refleksi (`eval`, `exec`, `open`, `os`, `sys`, `requests`), `async def`, `with`, `yield`, atau atribut dunder (`__...`) di luar `__init__`.
+- Mendukung helper `def`, `@dataclass`, `@staticmethod`, `@lru_cache`, loop `for`/`while` (dijaga loop guard runtime), dan state persisten lintas bar via `ctx.set("key", val)` / `ctx.get("key", default)`.
+- Built-in yang diizinkan: `abs`, `min`, `max`, `round`, `int`, `float`, `bool`, `str`, `len`, `range`, `sum`, `enumerate`, `zip`, `sorted`, `reversed`, `any`, `all`, `list`, `dict`, `set`, `tuple`, `pow`, `map`, `filter`, `divmod`, `isinstance`.
+
+### Aturan Rust Native DSL (`fn on_bar(ctx: &mut StrategyCtx)`)
+
+- Wajib mendefinisikan `fn on_bar(ctx: &mut StrategyCtx) { ... }`.
+- Wajib memanggil minimal satu aksi entry (`ctx.enter_long()` atau `ctx.enter_short()`).
+- Mendukung `use quentrade::prelude::*;` / `std::f64::*`, `const`, fungsi helper `fn` (dengan parameter skalar maupun `&mut StrategyCtx`), `let [mut] x [: f64|f32|i64|i32|usize|isize|bool]`, loop `for i in 0..n` / `0..=n` & `while`, `if / else if / else`, `break;`, `continue;`, `return [val];`, cast primitif `as f64`/`as usize`, serta method numerik `.abs()`, `.sqrt()`, `.round()`, `.floor()`, `.ceil()`, `.ln()`, `.exp()`, `.powf()`, `.powi()`, `.max(y)`, `.min(y)`, `.clamp(lo, hi)`.
+- Tidak mendukung `struct`, `enum`, `impl`, `trait`, `async fn`, `loop {}`, `unsafe`, atau macro `println!`. Gunakan `ctx.set("key", val)` / `ctx.get("key", default)` untuk state lintas candle.
+- `ctx.is_flat()`, `ctx.is_long()`, `ctx.is_short()`, dan `ctx.crossover_*()` mengembalikan `f64` (`> 0.0` berarti benar, `== 0.0` berarti salah).
+
+### Kontrak Method `ctx` (Identik Python & Rust)
+
+- **OHLCV & Index**: `close()`, `open()`, `high()`, `low()`, `volume()`, `hlc3()`, `hl2()`, `ohlc4()`, `bar_index()`, `time()`, `close_at(off)`, `open_at(off)`, `high_at(off)`, `low_at(off)`, `volume_at(off)`
+- **Moving Average**: `sma(p)`, `prev_sma(p)`, `sma_at(p, off)`, `ema(p)`, `prev_ema(p)`, `ema_at(p, off)`, `wma(p)`, `rma(p)`, `hma(p)`, `dema(p)`, `tema(p)`, `vwma(p)`
+- **Volume & Oscillator**: `vwap([p])` (`0`/kosong = session UTC, `N >= 1` = rolling `N` bar), `volume_sma(p)`, `obv()`, `mfi(p)`, `rsi(p)`, `prev_rsi(p)`, `rsi_at(p, off)`, `stoch_k(k[, smooth])`, `stoch_d(k[, smooth, d])`, `cci(p)`, `roc(p)`, `mom(p)`, `willr(p)`, `macd(f, s, sig)`, `macd_signal(f, s, sig)`, `macd_hist(f, s, sig)`
+- **Volatilitas, Kanal & Tren**: `atr(p)`, `atr_at(p, off)`, `stdev(p)`, `highest(p)`, `highest_at(p, off)`, `lowest(p)`, `lowest_at(p, off)`, `bb_mid(p)`, `bb_upper(p, mult)`, `bb_lower(p, mult)`, `donchian_upper(p)`, `donchian_lower(p)`, `donchian_mid(p)`, `keltner_upper(p, mult)`, `keltner_lower(p, mult)`, `supertrend(p, mult)`, `supertrend_dir(p, mult)`, `adx(p)`, `plus_di(p)`, `minus_di(p)`
+- **Cross & Math**: `crossover_ema(f, s)`, `crossunder_ema(f, s)`, `crossover_sma(f, s)`, `crossunder_sma(f, s)`, `crossover(a, b, prev_a, prev_b)`, `crossunder(a, b, prev_a, prev_b)`, `abs(x)`, `max(a, b)`, `min(a, b)`
+- **State Posisi, Akun & Memori**: `position()`, `is_flat()`, `is_long()`, `is_short()`, `entry_price()`, `bars_in_trade()`, `pnl_pct()`, `equity()`, `cash()`, `set("key", val)`, `get("key"[, default])`
+- **Aksi Sinyal**: `enter_long()`, `exit_long()`, `enter_short()`, `exit_short()`, `close_all()`
+- **Catatan Periode**: Semua method indikator berperiode (`sma`, `ema`, `rsi`, `atr`, `adx`, `mfi`, `supertrend`, dll. — kecuali `vwap(0)`) mewajibkan periode `>= 1`.
+
+### Aturan Exit, TP/SL & Reversal Posisi
+
+- **Dua jalur Take Profit / Stop Loss**:
+  1. **Toolbar / Payload Engine (`tp_pct`, `sl_pct`)**: Jika `TP% > 0` atau `SL% > 0`, engine memeriksa high/low tiap candle (SL diprioritaskan lebih dulu jika keduanya tersentuh di bar yang sama, dan re-entry pada bar yang sama diblokir).
+  2. **Di Dalam Kode Strategi (`ctx.pnl_pct()` / ATR / Signal Exit)**: Jika `TP%` dan `SL%` disetel `0`, posisi **tidak** akan melakukan TP/SL otomatis — pastikan strategi menulis kondisi exit eksplisit (`ctx.pnl_pct() >= target`, `ctx.pnl_pct() <= -stop`, atau invalidasi indikator via `ctx.exit_long()` / `ctx.exit_short()` + `return;`) jika tidak ingin murni bergantung pada reversal sinyal.
+- **Reversal (`exit_long` + `enter_short` atau sebaliknya di bar yang sama)**: Engine menutup posisi lama dengan `reason = "Signal"`, mencatat transaksi lengkap di Daftar Transaksi, dan memunculkan penanda penutupan (`Close Long` / `Close Short`) bersama panah entry baru (`Short` / `Long`) pada chart.
+- **Anti Double-Entry & Resolusi Konflik Bar**: Engine menolak sinyal kontradiktif (`enter_long()` + `enter_short()` bersamaan di satu bar), memprioritaskan `exit_*` jika bertabrakan dengan entry arah yang sama pada satu bar, menduplikasi-bersih timestamp candle, dan memblokir re-entry di bar yang sama setelah intrabar TP/SL terpicu. Untuk menghindari entry berulang setelah TP/SL, gunakan kondisi crossover (`vwap_prev <= sig_prev && vwap_now > sig_now`) alih-alih kondisi level statis.
+
+---
+
+## Jalur 2 — Webhook (`POST https://quentrade.com/api/v1/signal_bots/webhooks`)
+
+### Mode A: Sinyal Kustom (disarankan untuk TradingView `Any alert() function call` via `alert()` dan bot eksternal)
 
 ```json
 {
   "bot_id": "BOT_ID",
   "secret": "BOT_SECRET",
   "action": "entry_long",
-  "pair": "BTC/USDT",
+  "pair": "{{ticker}}",
   "market_type": "futures",
   "quote_amount": 10,
   "order_type": "market",
@@ -22,16 +68,17 @@ Sumber: dokumentasi Signal Bot Quentrade. Jika dokumentasi terbaru berbeda, ikut
 
 | Field | Aturan |
 | --- | --- |
-| action | entry_long, exit_long, entry_short, exit_short |
-| market_type | spot atau futures. Spot tidak bisa short dan mengabaikan leverage |
-| quote_amount | hanya untuk entry; angka dengan desimal titik |
-| order_type | market atau limit |
-| price | wajib untuk limit; jangan dikirim untuk market |
-| leverage | hanya futures, 1 sampai 125 |
+| bot_id | UUID Signal Bot (disarankan agar routing deterministik) |
+| secret | Webhook secret bot dari env / input (tidak pernah di-commit ke git/log) |
+| action | `entry_long`, `exit_long`, `entry_short`, `exit_short` |
+| pair | `BTC/USDT` atau `{{ticker}}` di TradingView |
+| market_type | `spot` atau `futures`. Spot tidak bisa short dan mengabaikan leverage |
+| quote_amount | Wajib pada `entry_*`; jangan dikirim saat `exit_*` |
+| order_type | `market` atau `limit` |
+| price | Wajib jika `order_type = "limit"`; hapus pada `market` |
+| leverage | Khusus `futures`, 1 sampai 125 |
 
-Exit menutup 100% posisi yang dilacak bot. Exit tanpa posisi terbuka ditolak.
-
-### Strategi TradingView
+### Mode B: Strategi TradingView
 
 ```json
 {
@@ -43,23 +90,12 @@ Exit menutup 100% posisi yang dilacak bot. Exit tanpa posisi terbuka ditolak.
 }
 ```
 
-`action` berupa buy/sell, ukuran dan leverage diatur dashboard, tanpa field quantity. Arti sell bergantung pada posisi dan setelan Arah: bisa menutup long atau membuka short. Set Arah dengan benar dan uji kasus reversal di demo.
+`action` bernilai `buy` / `sell`, ukuran posisi & leverage mengikuti konfigurasi dashboard (tanpa `quote_amount`).
 
-## Aturan pengiriman yang wajib ada di kode
+## Aturan Pengiriman & Uji Aman
 
-* Secret dan bot_id dibaca dari environment variable. Tidak pernah ditulis di kode, log, atau git.
-* Mode default adalah dry-run. Kirim sungguhan hanya jika diaktifkan eksplisit.
-* Validasi payload sebelum dikirim.
-* Satu id sinyal (pair + aksi + waktu tutup bar) hanya dikirim sekali.
-* Jangan retry otomatis setelah timeout: order mungkin sudah masuk. Perilaku deduplikasi di sisi server tidak didokumentasikan, jadi cek posisi dulu.
-* Stop loss juga dipasang di dashboard sebagai pengaman jika pengirim sinyal mati.
-* Exchange yang dipilih di dashboard menentukan tempat eksekusi. Sumber data sinyal sebaiknya exchange yang sama.
-
-## Urutan uji
-
-1. Dry-run dan baca payload.
-2. Demo atau nominal spot terkecil: satu entry, satu exit.
-3. Uji exit tanpa posisi, pair salah, dan bot dalam keadaan stop.
-4. Baru futures, leverage rendah.
-
-Bot harus sudah di-Start. Akses futures bergantung pada paket langganan.
+- Secret dan `bot_id` dibaca dari environment variable (eksternal) atau input TradingView yang tidak dipublikasikan.
+- Mode default eksternal adalah dry-run (`QUENTRADE_LIVE=1` untuk live).
+- Satu ID sinyal (`pair + action + bar_close_time`) hanya dikirim sekali; jangan auto-retry saat timeout HTTP.
+- Rate limit server: maksimal 30 request/menit per bot. Pasang SL pengaman di dashboard.
+- Urutan uji: Dry-run -> Spot nominal minimum -> Uji exit/pair salah/paused -> Futures leverage rendah.

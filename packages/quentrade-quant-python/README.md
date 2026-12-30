@@ -12,4 +12,4 @@ quentrade-quant-python install
 
 Perintah `install` diperlukan bila npm memblokir install script (default sejak npm 12).
 
-Dokumentasi lengkap: https://github.com/quentradetrading/quentrade-quant-skills
+Dokumentasi lengkap: [quentrade-quant-skills](https://github.com/quentradetrading/quentrade-quant-skills)

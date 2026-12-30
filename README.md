@@ -160,13 +160,14 @@ Untuk menambahkan 4 exchange sisanya, perbarui [`core/exchanges.json`](./core/ex
 
 ```text
 quentrade-quant-skills/
-├── core/        # Sumber bersama (installer, exchanges, protokol & referensi)
+├── core/        # Sumber bersama (installer, exchanges, protokol, katalog & referensi)
+├── indicator/   # Koleksi indikator (python/, rust/, pine-script/) yang dibundel ke skill
 ├── packages/    # 4 paket npm berdiri sendiri (berkas spesifik di packages/<nama>/skill/)
-├── scripts/     # sync.js untuk menyinkronkan core/ ke seluruh packages/
+├── scripts/     # sync.js untuk menyinkronkan core/ & indicator/ serta membangun katalog otomatis
 └── test/        # Uji otomatis installer JS & modul kuantitatif Python
 ```
 
-Edit berkas bersama **hanya** di `core/`, lalu sinkronkan ke seluruh paket dengan `npm run sync`.
+Edit berkas bersama di `core/` atau tambahkan indikator baru (hingga ratusan file) di `indicator/{python,rust,pine-script}/`, lalu sinkronkan dan perbarui indeks katalog ke seluruh paket dengan `npm run sync`.
 
 ```bash
 npm run sync

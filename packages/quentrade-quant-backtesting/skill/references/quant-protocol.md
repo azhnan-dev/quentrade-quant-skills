@@ -3,6 +3,7 @@
 Urutan wajib setiap kali membuat atau mengubah strategi. Tujuannya satu: strategi yang tidak punya edge harus ketahuan sebelum uang dipakai.
 
 ## Daftar isi
+
 1. Kartu hipotesis
 2. Data dan ketersediaannya
 3. Aturan anti look-ahead dan HTF
@@ -13,7 +14,7 @@ Urutan wajib setiap kali membuat atau mengubah strategi. Tujuannya satu: strateg
 
 ## 1. Kartu hipotesis (isi sebelum menulis kode)
 
-```
+```text
 Nama            :
 Keluarga        : trend | mean-reversion | breakout | order-flow | carry/funding | stat-arb | market-making
 Mekanisme       : siapa yang rugi di sisi seberang, dan mengapa mereka terus melakukannya
@@ -53,7 +54,7 @@ Riwayat order book umumnya tidak disediakan endpoint publik. Strategi berbasis b
 
 ## 4. Biaya dan ambang edge
 
-```
+```text
 biaya_bolak_balik_bps = fee_entry + fee_exit + spread + slippage_total + funding_selama_posisi
 E[trade] = p * W - (1 - p) * L - biaya
 winrate_impas = (L + biaya) / (W + L)
@@ -67,7 +68,7 @@ Winrate tinggi bukan bukti edge. Target sempit dengan stop lebar menghasilkan wi
 
 ## 5. Risiko dan ukuran posisi
 
-```
+```text
 notional = (ekuitas * risiko_per_trade) / (jarak_stop_fraksi + biaya_fraksi)
 quote_amount = notional / leverage      (margin yang dikirim)
 ```

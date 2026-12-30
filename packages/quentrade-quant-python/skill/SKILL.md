@@ -1,37 +1,55 @@
 ---
 name: quentrade-quant-python
 description: >-
-  Riset dan strategi quantitative trading kripto dengan Python untuk Quentrade: pengumpulan data multi-exchange, order flow, order book, delta/CVD, HTF, funding, GEX, sinyal webhook. Gunakan setiap kali pengguna meminta strategi, riset alpha, analisis data pasar, scanner, atau bot kripto dengan Python, atau menyebut Quentrade, ccxt, atau exchange kripto.
+  Riset dan strategi quantitative trading kripto dengan Python untuk Quentrade: Signal Bot Strategy Builder IDE (`def on_bar(ctx):` di `?view=Signal+Bot`), pengumpulan data multi-exchange, order flow, order book, delta/CVD, HTF, funding, dan eksekusi webhook. Gunakan setiap kali pengguna meminta strategi Python untuk Signal Bot Quentrade, riset alpha, analisis data pasar, scanner, atau bot kripto dengan Python/ccxt.
 ---
 
 # quentrade-quant-python
 
-Riset strategi dengan Python, dari data mentah sampai sinyal Quentrade.
+Membangun strategi Python untuk **Quentrade Signal Bot IDE (`?view=Signal+Bot`)** maupun pipeline riset & eksekutor webhook eksternal.
+
+## Pilih jalur sesuai kebutuhan pengguna
+
+1. **Jalankan langsung di Signal Bot IDE (`?view=Signal+Bot`)**:
+   - Wajib `def on_bar(ctx):` dan minimal satu entry (`ctx.enter_long()` / `ctx.enter_short()`).
+   - Sandbox Python 3.11 AST mengizinkan modul `math`, `statistics`, `collections`, `dataclasses`, `typing`, `itertools`, `functools`, helper `def`/class, `for`/`while`, dan 55+ indikator `ctx.*` di `references/quentrade-integration.md`.
+   - Rancang mekanisme exit yang eksplisit (`TP%`/`SL%` toolbar atau cek `ctx.pnl_pct()` / trailing ATR di dalam `on_bar`) agar strategi tidak sekadar berbalik arah tanpa pengendalian profit/risiko.
+   - Rujuk contoh siap pakai di `assets/indicators/INDEX.md` dan `assets/indicators/`.
+2. **Riset order book / data eksternal & webhook bot**:
+   - Gunakan `scripts/orderflow.py` + `scripts/quentrade_client.py` (mode default dry-run).
+
+## Komposisi Multi-Indikator (Ratusan Contoh Terpasang)
+
+1. Buka `references/indicator-catalog.md` dan `assets/indicators/INDEX.md` terlebih dahulu untuk melihat daftar semua indikator yang tersedia tanpa memuat seluruh file sekaligus.
+2. Pilih **2–4 indikator pelengkap lintas kategori** (misal: **Tren / Breadth** sebagai izin arah + **Level / Breakout** sebagai lokasi + **Volume / Flow** atau **Volatility / Reversion** sebagai pemicu & filter), lalu baca hanya file terkait di `assets/indicators/`.
+3. Gabungkan logikanya ke dalam satu fungsi `def on_bar(ctx):` (hindari menggabungkan dua indikator dari peran yang sama tanpa bukti *ablation*).
 
 ## Aturan keras
+
 1. Jalankan `references/quant-protocol.md` berurutan. Tulis kartu hipotesis dan hitung winrate impas sebelum kode.
-2. Jangan mengarang angka performa, endpoint, atau fungsi library. Yang belum diuji ditulis "belum diuji".
-3. Jangan menjanjikan profit, winrate, atau jumlah trade. Jika diminta, jelaskan matematikanya lalu bangun cara mengujinya.
-4. Candle tidak berisi order flow. Nyatakan jika sebuah fitur hanya proxy.
-5. Mode kirim default dry-run; secret tidak pernah ditulis di kode.
+2. Jangan mengarang angka performa, endpoint, atau method `ctx` yang tidak ada di `references/quentrade-integration.md`.
+3. Jangan menjanjikan profit, winrate, atau jumlah trade. Jelaskan matematikanya lalu bangun cara mengujinya.
+4. Candle OHLCV tidak berisi order book/GEX asli; nyatakan jika fitur memakai proxy volume/spread.
+5. Mode kirim webhook default dry-run; secret tidak pernah ditulis di kode.
 
 ## Referensi (baca saat diperlukan)
+
 | File | Baca ketika |
 | --- | --- |
 | references/quant-protocol.md | selalu, di awal |
+| references/quentrade-integration.md | menulis strategi `on_bar(ctx)` atau mengirim webhook |
 | references/orderflow.md | ada order flow, book, delta, HTF, funding, atau gamma |
-| references/exchanges.json | mengambil data atau memilih exchange; normalisasi sisi taker dan satuan kontrak |
-| references/quentrade-integration.md | membuat sinyal atau eksekusi |
-| references/python.md | menyusun pipeline data dan riset |
+| references/exchanges.json | mengambil data atau memilih exchange |
+| references/python.md | membedakan mode Strategy Builder vs runner eksternal |
+| references/indicator-catalog.md | melihat katalog seluruh indikator & aturan penggabungan berlapis |
+| assets/indicators/INDEX.md | indeks & contoh indikator Python siap pakai (`on_bar(ctx)`) |
 | scripts/orderflow.py | menghitung delta, imbalance, microprice, OFI, z-score |
-| scripts/quentrade_client.py | mengirim sinyal (dry-run default) |
+| scripts/quentrade_client.py | mengirim sinyal webhook (dry-run default) |
 
 ## Alur kerja
-1. Kartu hipotesis dan cek biaya.
-2. Kumpulkan dan periksa data (celah, duplikat, zona waktu).
-3. Bangun fitur tanpa look-ahead; salin modul dari scripts/ ke proyek.
-4. Backtest dan validasi (skill quentrade-quant-backtesting bila terpasang).
-5. Sinyal dry-run, lalu demo.
 
-## Hasil yang diserahkan
-Kartu hipotesis, kode, status uji, asumsi biaya, kelemahan, payload Quentrade.
+1. Kartu hipotesis dan cek biaya.
+2. Tentukan jalur: sandbox `def on_bar(ctx):` (`?view=Signal+Bot`) atau pipeline eksternal.
+3. Bangun sinyal tanpa look-ahead bias (bar tertutup / lookback `*_at(offset)`).
+4. Validasi & backtest (di Signal Bot IDE atau `quentrade-quant-backtesting`).
+5. Sinyal dry-run, lalu uji mikro.

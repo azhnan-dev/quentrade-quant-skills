@@ -1,0 +1,153 @@
+name: Sync & Publish Quant Skills to npm
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'core/**'
+      - 'indicator/**'
+      - 'packages/**'
+      - 'scripts/**'
+      - 'test/**'
+      - 'package.json'
+      - '.github/workflows/publish-npm.yml'
+  workflow_dispatch:
+    inputs:
+      force_all:
+        description: 'Bump patch & publish all 4 packages even if unchanged'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: publish-npm-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  sync-test-publish:
+    name: Sync, Test & Publish Packages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Setup Node.js & npm registry
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sync core & indicators into packages
+        run: node scripts/sync.js
+
+      - name: Run quality checks
+        run: npm test
+
+      - name: Verify NPM_TOKEN secret is configured
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "${NPM_TOKEN:-}" ]; then
+            echo "::error::Secret NPM_TOKEN belum diatur di Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Publish updated packages to npm
+        id: publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          FORCE_ALL: ${{ github.event_name == 'workflow_dispatch' && inputs.force_all == true && 'true' || 'false' }}
+        run: |
+          set -euo pipefail
+
+          CHANGED_FILES="$(git diff --name-only HEAD~1 HEAD 2>/dev/null || true)"
+          UNCOMMITTED_SYNC="$(git status --porcelain || true)"
+          CORE_OR_SCRIPTS_CHANGED=false
+          if echo "$CHANGED_FILES" | grep -Eq '^(core/|scripts/|package\.json$)' || echo "$UNCOMMITTED_SYNC" | grep -Eq '(core/|scripts/)'; then
+            CORE_OR_SCRIPTS_CHANGED=true
+          fi
+
+          semver_gt() {
+            node -e '
+              const parse = v => String(v || "0.0.0").replace(/^v/, "").split("-")[0].split(".").map(n => parseInt(n, 10) || 0);
+              const [a1,a2,a3] = parse(process.argv[1]);
+              const [b1,b2,b3] = parse(process.argv[2]);
+              const gt = a1 !== b1 ? a1 > b1 : a2 !== b2 ? a2 > b2 : a3 > b3;
+              process.exit(gt ? 0 : 1);
+            ' "$1" "$2"
+          }
+
+          next_patch() {
+            node -e '
+              const [maj, min, pat] = String(process.argv[1] || "0.1.0").replace(/^v/, "").split("-")[0].split(".").map(n => parseInt(n, 10) || 0);
+              console.log(`${maj}.${min}.${pat + 1}`);
+            ' "$1"
+          }
+
+          PUBLISHED_ANY=false
+          for PKG_DIR in packages/*; do
+            [ -f "$PKG_DIR/package.json" ] || continue
+            PKG_NAME="$(node -pe "require('./$PKG_DIR/package.json').name")"
+            LOCAL_VER="$(node -pe "require('./$PKG_DIR/package.json').version")"
+
+            SHOULD_PUBLISH=false
+            if [ "$FORCE_ALL" = "true" ] || [ "$CORE_OR_SCRIPTS_CHANGED" = "true" ]; then
+              SHOULD_PUBLISH=true
+            elif echo "$CHANGED_FILES" | grep -q "^${PKG_DIR}/"; then
+              SHOULD_PUBLISH=true
+            elif echo "$UNCOMMITTED_SYNC" | grep -q "${PKG_DIR}/"; then
+              SHOULD_PUBLISH=true
+            fi
+
+            NPM_VER="$(npm view "$PKG_NAME" version 2>/dev/null || echo "")"
+            EXISTS_LOCAL="$(npm view "${PKG_NAME}@${LOCAL_VER}" version 2>/dev/null || echo "")"
+
+            if [ -z "$EXISTS_LOCAL" ]; then
+              SHOULD_PUBLISH=true
+            fi
+
+            if [ "$SHOULD_PUBLISH" != "true" ]; then
+              echo "Skipping unchanged package $PKG_NAME@$LOCAL_VER"
+              continue
+            fi
+
+            TARGET_VER="$LOCAL_VER"
+            if [ -n "$EXISTS_LOCAL" ]; then
+              BASE_VER="$LOCAL_VER"
+              if [ -n "$NPM_VER" ] && semver_gt "$NPM_VER" "$LOCAL_VER"; then
+                BASE_VER="$NPM_VER"
+              fi
+              TARGET_VER="$(next_patch "$BASE_VER")"
+              (cd "$PKG_DIR" && npm version "$TARGET_VER" --no-git-tag-version)
+            fi
+
+            echo "Publishing $PKG_NAME@$TARGET_VER to npm..."
+            (cd "$PKG_DIR" && npm publish --access public)
+            PUBLISHED_ANY=true
+          done
+
+          echo "published_any=$PUBLISHED_ANY" >> "$GITHUB_OUTPUT"
+
+      - name: Commit synced files & bumped versions
+        if: steps.publish.outputs.published_any == 'true'
+        run: |
+          set -euo pipefail
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add core/indicator-catalog.md packages/
+            git commit -m "chore: sync skills & release npm packages [skip ci]"
+            git push origin HEAD:main
+          fi
