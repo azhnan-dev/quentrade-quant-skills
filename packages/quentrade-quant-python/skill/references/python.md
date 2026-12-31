@@ -2,7 +2,9 @@
 
 ## Jalur 1 — Signal Bot Strategy Builder (`?view=Signal+Bot`)
 
-Gunakan template ini saat pengguna ingin langsung copy-paste atau backtest di drawer Strategy Builder Quentrade:
+Drawer **Strategy Builder** di `/dashboard?view=Signal+Bot` menyediakan editor real-time Python/Rust (auto-detect dari syntax) dengan toolbar `Exchange`, `Pasar` (`Futures` / `Spot`), `Pair`, `Timeframe` (`5m`–`1d`), `Bars` (`300`–`1500`, default `500`), `Modal ($)`, `Fee %`, `TP%` (default `0`), `SL%` (default `0`), lalu tombol **Backtest** (`Chart` / `Performance` / `Daftar Transaksi`) dan **Simpan**.
+
+Gunakan template ini saat pengguna ingin langsung copy-paste, validasi real-time, dan backtest di Strategy Builder Quentrade:
 
 ```python
 import math
@@ -27,6 +29,7 @@ def on_bar(ctx):
     if ctx.bar_index() < 25:
         return
 
+    # Wajib ada exit eksplisit saat TP%/SL% di toolbar dibiarkan 0
     if ctx.is_long() and (ctx.pnl_pct() >= TP_PCT or ctx.pnl_pct() <= -SL_PCT):
         ctx.exit_long()
         return
@@ -49,7 +52,11 @@ def on_bar(ctx):
             ctx.enter_short()
 ```
 
-Cek daftar method `ctx.*` lengkap di `references/quentrade-integration.md`. Sandbox Python 3.11 AST mengizinkan stdlib `math`, `statistics`, `collections`, `dataclasses`, `typing`, `itertools`, `functools`, helper `def`, `@dataclass`, `for`/`while` (terjaga loop guard), serta `ctx.set`/`ctx.get`. Setiap strategi **wajib** memanggil minimal satu `ctx.enter_long()` atau `ctx.enter_short()`, dan sertakan TP/SL (`ctx.pnl_pct()` atau ATR stop) bila tidak memakai parameter `TP%`/`SL%` toolbar. Dilarang modul I/O/jaringan (`os`, `sys`, `pandas`, `requests`), `async def`, `with`, `open()`, `print()`, `eval()`, atau dunder attributes.
+Aturan & kompatibilitas UI Strategy Builder:
+
+- **Warm-up ringkas**: Dengan default `Bars = 500` (minimal `300`), jaga warm-up `<= 120` bar agar hasil backtest punya cukup banyak sampel transaksi.
+- **Pasar `Spot` vs `Futures`**: Pada `Spot`, `allow_short = false` — pastikan tetap ada kondisi `ctx.exit_long()` (bukan hanya short reversal), dan jangan mengandalkan short untuk menutup long.
+- **Sandbox AST**: Hanya mengizinkan stdlib `math`, `statistics`, `collections`, `dataclasses`, `typing`, `itertools`, `functools`, helper `def`, `@dataclass`, `for`/`while`, serta `ctx.set`/`ctx.get`. Setiap strategi **wajib** memanggil minimal satu `ctx.enter_long()` atau `ctx.enter_short()`. Dilarang modul I/O/jaringan (`os`, `sys`, `pandas`, `requests`), `async def`, `with`, `open()`, `print()`, `eval()`, atau dunder attributes. Cek daftar method `ctx.*` lengkap di `references/quentrade-integration.md`.
 
 ## Jalur 2 — Pipeline Riset & Webhook Eksternal
 

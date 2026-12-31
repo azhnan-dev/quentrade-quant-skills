@@ -9,8 +9,15 @@ Quentrade mendukung dua alur strategi: **Strategy Builder IDE bawaan (`?view=Sig
 Kode Python maupun Rust diuji dan dijalankan per candle oleh sandbox Quentrade melalui endpoint:
 
 - Validasi: `POST /api/v1/bots/signal/strategies/validate`
-- Backtest: `POST /api/v1/bots/signal/strategies/backtest`
+- Backtest: `POST /api/v1/bots/signal/strategies/backtest` (parameter UI toolbar: `exchange`, `market_type` (`futures` → `allow_short: true`; `spot` → `allow_short: false`), `pair`, `timeframe` (`5m`, `15m`, `1h`, `4h`, `1d`), `bars_limit` (`300`/`500`/`1000`/`1500`, default `500`), `initial_capital` (`1000`), `fee_pct` (`0.04`), `tp_pct` (`0`), `sl_pct` (`0`), `order_size_pct = 95`, `leverage = 1`)
 - Simpan / Daftar: `GET/POST/PUT/DELETE /api/v1/bots/signal/strategies`
+
+Catatan penting saat merancang strategi untuk drawer Strategy Builder (`?view=Signal+Bot`):
+
+- Editor mendeteksi bahasa **Python** vs **Rust** secara otomatis dari isi kode (`def on_bar(ctx):` vs `fn on_bar(ctx: &mut StrategyCtx)` / `let ... =`).
+- Karena default `Bars = 500` (minimum `300`), jaga periode warm-up indikator tetap wajar (`<= 120` bar) agar tetap cukup banyak sinyal/trade muncul di tab `Chart`, `Performance`, dan `Daftar Transaksi`.
+- Karena default toolbar `TP% = 0` dan `SL% = 0`, strategi **wajib** memiliki logika exit/SL/TP atau invalidasi sinyal di dalam `on_bar` kecuali memang sengaja memanfaatkan kolom `TP%`/`SL%` di toolbar.
+- Jika pengguna memilih pasar `Spot` (`allow_short: false`), panggilan `ctx.enter_short()` akan diabaikan oleh backend — rancang kondisi long + exit long yang lengkap, atau nyatakan bila strategi khusus `Futures`.
 
 ### Aturan Sandbox Python (`def on_bar(ctx):`)
 
@@ -24,7 +31,7 @@ Kode Python maupun Rust diuji dan dijalankan per candle oleh sandbox Quentrade m
 
 - Wajib mendefinisikan `fn on_bar(ctx: &mut StrategyCtx) { ... }`.
 - Wajib memanggil minimal satu aksi entry (`ctx.enter_long()` atau `ctx.enter_short()`).
-- Mendukung `use quentrade::prelude::*;` / `std::f64::*`, `const`, fungsi helper `fn` (dengan parameter skalar maupun `&mut StrategyCtx`), `let [mut] x [: f64|f32|i64|i32|usize|isize|bool]`, loop `for i in 0..n` / `0..=n` & `while`, `if / else if / else`, `break;`, `continue;`, `return [val];`, cast primitif `as f64`/`as usize`, serta method numerik `.abs()`, `.sqrt()`, `.round()`, `.floor()`, `.ceil()`, `.ln()`, `.exp()`, `.powf()`, `.powi()`, `.max(y)`, `.min(y)`, `.clamp(lo, hi)`.
+- Mendukung `use quentrade::prelude::*;` / `std::f64::*`, `const`, fungsi helper `fn` (tanpa parameter `ctx` — akses `ctx.*` langsung di dalam helper, dan oper nilai `const` yang dibutuhkan sebagai argumen eksplisit), `let [mut] x [: f64|f32|i64|i32|usize|isize|bool] = expr;` (wajib langsung diinisialisasi), blok `if / else if / else` sebagai statement (bukan ekspresi nilai `let x = if ...`), loop `for i in 0..n` / `0..=n` & `while`, `break;`, `continue;`, `return [val];`, cast primitif `as f64`/`as usize`, serta method numerik `.abs()`, `.sqrt()`, `.round()`, `.floor()`, `.ceil()`, `.ln()`, `.exp()`, `.powf()`, `.powi()`, `.max(y)`, `.min(y)`, `.clamp(lo, hi)`.
 - Tidak mendukung `struct`, `enum`, `impl`, `trait`, `async fn`, `loop {}`, `unsafe`, atau macro `println!`. Gunakan `ctx.set("key", val)` / `ctx.get("key", default)` untuk state lintas candle.
 - `ctx.is_flat()`, `ctx.is_long()`, `ctx.is_short()`, dan `ctx.crossover_*()` mengembalikan `f64` (`> 0.0` berarti benar, `== 0.0` berarti salah).
 

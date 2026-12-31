@@ -2,7 +2,9 @@
 
 ## Jalur 1 — Signal Bot Native Rust DSL (`?view=Signal+Bot`)
 
-Strategi di drawer Strategy Builder dijalankan langsung oleh Rust Backtester Quentrade tanpa `cargo` lokal pengguna:
+Drawer **Strategy Builder** di `/dashboard?view=Signal+Bot` mengevaluasi kode Rust langsung via Rust Backtester Quentrade tanpa `cargo` lokal pengguna. Editor otomatis mendeteksi Rust dari `fn on_bar(...)`, `let ... =`, atau `//`.
+
+Parameter toolbar UI: `Exchange`, `Pasar` (`Futures` → `allow_short: true`; `Spot` → `allow_short: false`), `Pair`, `Timeframe` (`5m`–`1d`), `Bars` (`300`–`1500`, default `500`), `Modal ($)`, `Fee %`, `TP%` (default `0`), `SL%` (default `0`), lalu tombol **Backtest** (`Chart` / `Performance` / `Daftar Transaksi`) & **Simpan**.
 
 ```rust
 const TP_PCT: f64 = 2.5;

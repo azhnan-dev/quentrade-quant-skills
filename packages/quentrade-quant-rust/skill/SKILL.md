@@ -10,11 +10,11 @@ Membangun strategi Rust baik untuk **Quentrade Signal Bot IDE (`?view=Signal+Bot
 
 ## Pilih jalur sesuai kebutuhan pengguna
 
-1. **Jalankan langsung di Signal Bot IDE (`?view=Signal+Bot`)**:
+1. **Jalankan langsung di Strategy Builder (`?view=Signal+Bot` -> Python/Rust IDE)**:
    - Wajib `fn on_bar(ctx: &mut StrategyCtx) { ... }` dengan minimal satu `ctx.enter_long()` atau `ctx.enter_short()`.
-   - Patuhi spesifikasi Native Rust DSL di `references/rust.md` & `references/quentrade-integration.md` (mendukung helper `fn`, `for`/`while`, `const`, cast `as`, `ctx.set`/`get`, dan 55+ indikator `ctx.*`; dilarang `struct`, `impl`, `loop {}`, `unsafe`, `println!`).
-   - Pastikan manajemen risiko & exit jelas (`TP%`/`SL%` toolbar atau cek `ctx.pnl_pct()` / invalidasi di dalam `on_bar`) agar strategi tidak hanya membalik posisi tanpa stop/target kecuali memang pure reversal.
-   - Rujuk contoh siap pakai di `assets/indicators/INDEX.md` dan `assets/indicators/`.
+   - Output kode harus **siap copy-paste utuh** ke panel editor Strategy Builder (auto-detect Rust), dengan warm-up `<= 120` bar (default `Bars = 500`), exit eksplisit (`ctx.pnl_pct()`, ATR stop, atau invalidasi) saat `TP% = 0` & `SL% = 0` di toolbar, serta selalu menyediakan `ctx.exit_long()` agar kompatibel di pasar `Spot` (`allow_short = false`).
+   - Patuhi spesifikasi Native Rust DSL di `references/rust.md` & `references/quentrade-integration.md`: helper `fn` tanpa parameter `ctx` dan wajib mengoper `const` sebagai argumen eksplisit; `let` wajib langsung diinisialisasi; gunakan `if` sebagai statement (`let mut x = b; if cond { x = a; }`), bukan ekspresi nilai; dilarang `struct`, `impl`, `loop {}`, `unsafe`, `println!`.
+   - Rujuk contoh siap pakai di `assets/indicators/INDEX.md` dan `assets/strategies/INDEX.md`.
 2. **Bot / Executor Rust eksternal**:
    - Mulai dari crate `assets/quant-core/` dan jalankan `cargo test` sebelum diserahkan.
 
