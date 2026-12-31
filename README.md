@@ -25,15 +25,24 @@ Quantitative-research-grade Agent Skills for crypto trading, fully integrated wi
 
 ---
 
-## Disciplined Quant Workflow
+## Quant Workflow
 
 ```mermaid
 flowchart LR
-    A["1. Hypothesis & Regime"] --> B["2. Data & Order Flow"]
-    B --> C["3. Fees, Spread & Slippage"]
-    C --> D["4. Risk Gate & TP/SL"]
-    D --> E["5. Backtest (IDE / WF / DSR)"]
-    E --> F["6. Signal Bot (Dry-Run First)"]
+    classDef proto fill:#0d1117,stroke:#00d4ff,color:#e6edf3,stroke-width:1.5px
+    classDef build fill:#0d1117,stroke:#00ff88,color:#e6edf3,stroke-width:1.5px
+    classDef gate fill:#161b22,stroke:#f59e0b,color:#f0f6fc,stroke-width:1.5px
+    classDef live fill:#052e16,stroke:#00ff88,color:#ffffff,stroke-width:2px
+
+    H["1. Hypothesis & Costs (bps)"]:::proto
+    D["2. Data (OHLCV / Book / Funding)"]:::proto
+    S["3. Strategy + Risk (Py / Rust / Pine)"]:::build
+    B["4. Backtest (Builder 7d-5y / WF + DSR)"]:::gate
+    X["5. Dry-Run -> Live Signal Bot"]:::live
+
+    H --> D --> S --> B
+    B -- "Reject" --> H
+    B -- "Pass" --> X
 ```
 
 ---
@@ -130,14 +139,14 @@ bash install.sh --source-dir .
 
 For non-interactive usage and scripting:
 
-| AI Agent | `--agent` Flag | Global Directory |
-| :--- | :--- | :--- |
-| Claude Code | `claude` | `~/.claude/skills` |
-| Codex | `codex` | `~/.agents/skills` |
-| Cursor | `cursor` | `~/.cursor/skills` |
-| OpenCode | `opencode` | `~/.config/opencode/skills` |
-| Google Antigravity | `antigravity` | `~/.gemini/config/skills` |
-| Hermes | `hermes` | `~/.hermes/skills` |
+| AI Agent | `--agent` Flag | Global Skill Directory | Auto-Detect & Project Scope |
+| :--- | :--- | :--- | :--- |
+| Claude Code | `claude` | `~/.claude/skills` | Detects `~/.claude` · `--project`: `./.claude/skills` |
+| OpenAI Codex | `codex` | `~/.agents/skills` | Detects `~/.codex` · `--project`: `./.agents/skills` |
+| Cursor | `cursor` | `~/.cursor/skills` | Detects `~/.cursor` · `--project`: `./.agents/skills` |
+| OpenCode | `opencode` | `~/.config/opencode/skills` | Detects `~/.config/opencode` · `--project`: `./.agents/skills` |
+| Google Antigravity | `antigravity` | `~/.gemini/config/skills` | Detects `~/.gemini` · `--project`: `./.agents/skills` |
+| Hermes | `hermes` | `~/.hermes/skills` | Detects `~/.hermes` · `--project`: `./.agents/skills` |
 
 ```bash
 quentrade-quant-rust install --agent antigravity,cursor   # Install to specific agents
@@ -185,14 +194,12 @@ Use quentrade-quant-backtesting: audit trades.csv across 40 parameter trials (De
 
 ### Supported Exchanges (in `core/exchanges.json`)
 
-| Exchange | Markets | Exchange | Markets |
-| :--- | :--- | :--- | :--- |
-| Binance | Spot, Futures | KuCoin | Spot, Futures |
-| Indodax | Spot | Bybit | Spot, Futures |
-| Tokocrypto | Spot | MEXC | Spot, Futures |
-| Bittime | Spot | Gate.io | Spot, Futures |
-| OKX | Spot, Futures | Bitunix | Futures |
-| Bitget | Spot, Futures | +4 additional slots | Quentrade supports 15 |
+| Exchange | Markets | Exchange | Markets | Exchange | Markets |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Binance** | Spot, Futures | **Bybit** | Spot, Futures | **Indodax** | Spot |
+| **OKX** | Spot, Futures | **MEXC** | Spot, Futures | **Tokocrypto** | Spot |
+| **Bitget** | Spot, Futures | **Gate.io** | Spot, Futures | **Bittime** | Spot |
+| **KuCoin** | Spot, Futures | **Bitunix** | Futures | **+4 more** | 15 total supported |
 
 To update exchange metadata, edit [`core/exchanges.json`](./core/exchanges.json) and run `npm run sync`.
 
