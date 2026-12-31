@@ -1,0 +1,117 @@
+//@version=6
+// Webhook URL: https://quentrade.com/api/v1/signal_bots/webhooks
+// TradingView Alert Condition: Any alert() function call
+strategy(
+    title="Trend Breakout ATR (Quentrade Webhook)",
+    shorttitle="TrendBRK QT",
+    overlay=true,
+    format=format.price,
+    precision=2,
+    pyramiding=0,
+    initial_capital=1000,
+    default_qty_type=strategy.percent_of_equity,
+    default_qty_value=95,
+    commission_type=strategy.commission.percent,
+    commission_value=0.05,
+    slippage=2,
+    timeframe="",
+    timeframe_gaps=true
+)
+
+adxLen     = input.int(14, "ADX / DI Length", minval=2)
+adxMin     = input.float(20.0, "Min ADX Trend Threshold", minval=5.0, step=1.0)
+donchLen   = input.int(20, "Donchian Breakout Length", minval=2)
+cmfLen     = input.int(20, "CMF Volume Length", minval=2)
+cmfThresh  = input.float(0.05, "CMF Threshold", minval=0.0, step=0.01)
+atrLen     = input.int(14, "ATR Length", minval=2)
+trailMult  = input.float(2.0, "ATR Trailing Stop Multiplier", minval=0.5, step=0.1)
+tpR        = input.float(3.5, "Take Profit R-Multiple", minval=0.5, step=0.5)
+
+qtBotId     = input.string("", "Quentrade bot_id", group="Quentrade Webhook")
+qtSecret    = input.string("", "Quentrade secret", group="Quentrade Webhook")
+qtAlertMode = input.string("custom", "Alert Mode", options=["custom", "strategy"], group="Quentrade Webhook")
+qtMarket    = input.string("futures", "market_type", options=["futures", "spot"], group="Quentrade Webhook")
+qtQuoteAmt  = input.float(10.0, "quote_amount", minval=0.1, group="Quentrade Webhook")
+qtOrderType = input.string("market", "order_type", options=["market", "limit"], group="Quentrade Webhook")
+qtLeverage  = input.int(3, "leverage", minval=1, maxval=125, group="Quentrade Webhook")
+
+f_qt_msg(string customAction, string tvAction, string orderId, bool isEntry) =>
+    string s = '{"bot_id":"' + qtBotId + '","secret":"' + qtSecret + '"'
+    if qtAlertMode == "strategy"
+        s += ',"action":"' + tvAction + '","pair":"' + syminfo.ticker + '","order_id":"' + orderId + '"'
+    else
+        s += ',"action":"' + customAction + '","pair":"' + syminfo.ticker + '","market_type":"' + qtMarket + '","order_type":"' + qtOrderType + '"'
+        if isEntry
+            s += ',"quote_amount":' + str.tostring(qtQuoteAmt, "#.########")
+            if qtOrderType == "limit"
+                s += ',"price":' + str.tostring(close)
+            if qtMarket == "futures"
+                s += ',"leverage":' + str.tostring(qtLeverage)
+    s + '}'
+
+[plusDI, minusDI, adxVal] = ta.dmi(adxLen, adxLen)
+donchHi = ta.highest(high, donchLen)[1]
+donchLo = ta.lowest(low, donchLen)[1]
+mfm     = high != low ? ((2.0 * close - low - high) / (high - low)) : 0.0
+volSum  = math.sum(volume, cmfLen)
+cmfVal  = volSum != 0.0 ? math.sum(mfm * volume, cmfLen) / volSum : 0.0
+atrVal  = ta.atr(atrLen)
+
+plot(donchHi, "Donchian Upper", color=color.new(#2962FF, 30))
+plot(donchLo, "Donchian Lower", color=color.new(#2962FF, 30))
+
+var float longTrail  = na
+var float longTP     = na
+var float shortTrail = na
+var float shortTP    = na
+
+bool ready    = barstate.isconfirmed and bar_index >= donchLen + adxLen + 2 and not na(donchHi) and not na(atrVal)
+bool longSig  = ready and adxVal >= adxMin and plusDI > minusDI and close > donchHi and cmfVal > cmfThresh
+bool shortSig = ready and adxVal >= adxMin and minusDI > plusDI and close < donchLo and cmfVal < -cmfThresh
+
+if strategy.position_size > 0
+    longTrail := math.max(nz(longTrail, high - trailMult * atrVal), high - trailMult * atrVal)
+    plotTrail = longTrail
+else if strategy.position_size < 0
+    shortTrail := math.min(nz(shortTrail, low + trailMult * atrVal), low + trailMult * atrVal)
+
+plot(strategy.position_size > 0 ? longTrail : strategy.position_size < 0 ? shortTrail : na, "ATR Trail Stop", color=#FF6D00, style=plot.style_linebr)
+
+bool exitLongHit  = ready and strategy.position_size > 0 and (close <= longTrail or close >= longTP)
+bool exitShortHit = ready and strategy.position_size < 0 and (close >= shortTrail or close <= shortTP)
+
+if longSig
+    if strategy.position_size < 0
+        strategy.close("S")
+        shortTrail := na
+        shortTP    := na
+        alert(f_qt_msg("exit_short", "buy", "XS", false), alert.freq_once_per_bar_close)
+    if strategy.position_size <= 0
+        float risk = math.max(trailMult * atrVal, close * 0.002)
+        longTrail := close - risk
+        longTP    := close + tpR * risk
+        strategy.entry("L", strategy.long)
+        alert(f_qt_msg("entry_long", "buy", "L", true), alert.freq_once_per_bar_close)
+else if shortSig
+    if strategy.position_size > 0
+        strategy.close("L")
+        longTrail := na
+        longTP    := na
+        alert(f_qt_msg("exit_long", "sell", "XL", false), alert.freq_once_per_bar_close)
+    if qtMarket == "futures" and strategy.position_size >= 0
+        float risk = math.max(trailMult * atrVal, close * 0.002)
+        shortTrail := close + risk
+        shortTP    := close - tpR * risk
+        strategy.entry("S", strategy.short)
+        alert(f_qt_msg("entry_short", "sell", "S", true), alert.freq_once_per_bar_close)
+else
+    if exitLongHit
+        strategy.close("L")
+        longTrail := na
+        longTP    := na
+        alert(f_qt_msg("exit_long", "sell", "XL", false), alert.freq_once_per_bar_close)
+    if exitShortHit
+        strategy.close("S")
+        shortTrail := na
+        shortTP    := na
+        alert(f_qt_msg("exit_short", "buy", "XS", false), alert.freq_once_per_bar_close)

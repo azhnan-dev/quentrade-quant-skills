@@ -15,35 +15,40 @@ Membangun strategi Python untuk **Quentrade Signal Bot IDE (`?view=Signal+Bot`)*
    - Sandbox Python 3.11 AST mengizinkan modul `math`, `statistics`, `collections`, `dataclasses`, `typing`, `itertools`, `functools`, helper `def`/class, `for`/`while`, dan 55+ indikator `ctx.*` di `references/quentrade-integration.md`.
    - Rancang mekanisme exit yang eksplisit (`TP%`/`SL%` toolbar atau cek `ctx.pnl_pct()` / trailing ATR di dalam `on_bar`) agar strategi tidak sekadar berbalik arah tanpa pengendalian profit/risiko.
    - Rujuk contoh siap pakai di `assets/indicators/INDEX.md` dan `assets/indicators/`.
-2. **Riset order book / data eksternal & webhook bot**:
-   - Gunakan `scripts/orderflow.py` + `scripts/quentrade_client.py` (mode default dry-run).
+2. **Riset order book / multi-aset / stat-arb / carry & webhook bot**:
+   - Gunakan `scripts/orderflow.py`, `scripts/quant_research.py` (OLS spread z-score, OU half-life, carry APR, volatility targeting, `RiskGuard`), `scripts/derivatives_feed.py`, dan `scripts/quentrade_client.py` (mode default dry-run).
 
 ## Komposisi Multi-Indikator (Ratusan Contoh Terpasang)
 
-1. Buka `references/indicator-catalog.md` dan `assets/indicators/INDEX.md` terlebih dahulu untuk melihat daftar semua indikator yang tersedia tanpa memuat seluruh file sekaligus.
-2. Pilih **2–4 indikator pelengkap lintas kategori** (misal: **Tren / Breadth** sebagai izin arah + **Level / Breakout** sebagai lokasi + **Volume / Flow** atau **Volatility / Reversion** sebagai pemicu & filter), lalu baca hanya file terkait di `assets/indicators/`.
+1. Buka `references/indicator-catalog.md`, `references/strategy-catalog.md`, dan `assets/indicators/INDEX.md` + `assets/strategies/INDEX.md` terlebih dahulu untuk melihat daftar semua indikator dan template strategi multi-indikator yang tersedia tanpa memuat seluruh file sekaligus.
+2. Pilih **2–4 indikator pelengkap lintas kategori** (misal: **Tren / Breadth** sebagai izin arah + **Level / Breakout** sebagai lokasi + **Volume / Flow** atau **Volatility / Reversion** sebagai pemicu & filter), lalu baca hanya file terkait di `assets/indicators/` atau template penuh di `assets/strategies/`.
 3. Gabungkan logikanya ke dalam satu fungsi `def on_bar(ctx):` (hindari menggabungkan dua indikator dari peran yang sama tanpa bukti *ablation*).
 
 ## Aturan keras
 
-1. Jalankan `references/quant-protocol.md` berurutan. Tulis kartu hipotesis dan hitung winrate impas sebelum kode.
+1. Jalankan `references/quant-protocol.md` berurutan (dan `references/quant-multi-asset.md` untuk stat-arb/carry/portofolio). Tulis kartu hipotesis dan hitung winrate impas sebelum kode.
 2. Jangan mengarang angka performa, endpoint, atau method `ctx` yang tidak ada di `references/quentrade-integration.md`.
 3. Jangan menjanjikan profit, winrate, atau jumlah trade. Jelaskan matematikanya lalu bangun cara mengujinya.
 4. Candle OHLCV tidak berisi order book/GEX asli; nyatakan jika fitur memakai proxy volume/spread.
-5. Mode kirim webhook default dry-run; secret tidak pernah ditulis di kode.
+5. Mode kirim webhook default dry-run; secret tidak pernah ditulis di kode. Always gunakan `RiskGuard` pada runner eksternal.
 
 ## Referensi (baca saat diperlukan)
 
 | File | Baca ketika |
 | --- | --- |
 | references/quant-protocol.md | selalu, di awal |
+| references/quant-multi-asset.md | membangun stat-arb, carry/funding, cross-sectional, atau risk guard |
 | references/quentrade-integration.md | menulis strategi `on_bar(ctx)` atau mengirim webhook |
 | references/orderflow.md | ada order flow, book, delta, HTF, funding, atau gamma |
 | references/exchanges.json | mengambil data atau memilih exchange |
 | references/python.md | membedakan mode Strategy Builder vs runner eksternal |
 | references/indicator-catalog.md | melihat katalog seluruh indikator & aturan penggabungan berlapis |
+| references/strategy-catalog.md | melihat katalog strategi multi-indikator + manajemen risiko |
 | assets/indicators/INDEX.md | indeks & contoh indikator Python siap pakai (`on_bar(ctx)`) |
+| assets/strategies/INDEX.md | indeks & contoh strategi multi-indikator Python siap pakai |
 | scripts/orderflow.py | menghitung delta, imbalance, microprice, OFI, z-score |
+| scripts/quant_research.py | OLS spread z-score, OU half-life, carry APR, volatility targeting, RiskGuard |
+| scripts/derivatives_feed.py | pengumpul data publik funding rate & snapshot L2 order book |
 | scripts/quentrade_client.py | mengirim sinyal webhook (dry-run default) |
 
 ## Alur kerja

@@ -42,5 +42,8 @@ Membangun strategi Rust baik untuk **Quentrade Signal Bot IDE (`?view=Signal+Bot
 | references/exchanges.json | memilih exchange dan satuan kontrak |
 | references/rust.md | memahami aturan Native Rust DSL vs arsitektur eksternal |
 | references/indicator-catalog.md | melihat katalog seluruh indikator & aturan penggabungan berlapis |
+| references/strategy-catalog.md | melihat katalog strategi multi-indikator + manajemen risiko |
+| references/quant-multi-asset.md | panduan stat-arb, carry/funding, volatility targeting, risk guard |
 | assets/indicators/INDEX.md | indeks & contoh indikator Native Rust DSL siap pakai |
+| assets/strategies/INDEX.md | indeks & contoh strategi multi-indikator Native Rust DSL siap pakai |
 | assets/quant-core/ | crate starter eksternal (order flow, risk, webhook payload) |

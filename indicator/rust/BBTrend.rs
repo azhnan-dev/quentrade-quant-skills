@@ -5,7 +5,7 @@ const SHORT_LEN: i64 = 20;
 const LONG_LEN: i64 = 50;
 const STDDEV_MULT: f64 = 2.0;
 
-fn bb_mid(ctx: &mut StrategyCtx, shift: i64, length: i64) -> f64 {
+fn bb_mid(shift: i64, length: i64) -> f64 {
     let mut total = 0.0;
     for k in 0..length {
         total += ctx.close_at(shift + k);
@@ -13,7 +13,7 @@ fn bb_mid(ctx: &mut StrategyCtx, shift: i64, length: i64) -> f64 {
     total / (length as f64)
 }
 
-fn bb_dev(ctx: &mut StrategyCtx, shift: i64, length: i64, mid: f64, mult: f64) -> f64 {
+fn bb_dev(shift: i64, length: i64, mid: f64, mult: f64) -> f64 {
     let mut var_acc = 0.0;
     for k in 0..length {
         let d = ctx.close_at(shift + k) - mid;
@@ -22,17 +22,17 @@ fn bb_dev(ctx: &mut StrategyCtx, shift: i64, length: i64, mid: f64, mult: f64) -
     (var_acc / (length as f64)).sqrt() * mult
 }
 
-fn bb_trend(ctx: &mut StrategyCtx, shift: i64) -> f64 {
-    let s_mid = bb_mid(ctx, shift, SHORT_LEN);
+fn bb_trend(shift: i64) -> f64 {
+    let s_mid = bb_mid(shift, SHORT_LEN);
     if s_mid == 0.0 {
         return 0.0;
     }
-    let s_dev = bb_dev(ctx, shift, SHORT_LEN, s_mid, STDDEV_MULT);
+    let s_dev = bb_dev(shift, SHORT_LEN, s_mid, STDDEV_MULT);
     let s_up = s_mid + s_dev;
     let s_lo = s_mid - s_dev;
 
-    let l_mid = bb_mid(ctx, shift, LONG_LEN);
-    let l_dev = bb_dev(ctx, shift, LONG_LEN, l_mid, STDDEV_MULT);
+    let l_mid = bb_mid(shift, LONG_LEN);
+    let l_dev = bb_dev(shift, LONG_LEN, l_mid, STDDEV_MULT);
     let l_up = l_mid + l_dev;
     let l_lo = l_mid - l_dev;
 
@@ -40,13 +40,16 @@ fn bb_trend(ctx: &mut StrategyCtx, shift: i64) -> f64 {
 }
 
 fn on_bar(ctx: &mut StrategyCtx) {
-    let max_len = if SHORT_LEN > LONG_LEN { SHORT_LEN } else { LONG_LEN };
+    let mut max_len = LONG_LEN;
+    if SHORT_LEN > LONG_LEN {
+        max_len = SHORT_LEN;
+    }
     if ctx.bar_index() < max_len as f64 {
         return;
     }
 
-    let bbt_now = bb_trend(ctx, 0);
-    let bbt_prev = bb_trend(ctx, 1);
+    let bbt_now = bb_trend(0);
+    let bbt_prev = bb_trend(1);
 
     if bbt_prev <= 0.0 && bbt_now > 0.0 {
         if ctx.is_short() > 0.0 {

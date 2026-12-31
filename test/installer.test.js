@@ -23,6 +23,8 @@ for (const name of fs.readdirSync(root)) {
   }
   const catalogPath = path.join(home, '.claude', 'skills', name, 'references', 'indicator-catalog.md');
   assert.ok(fs.existsSync(catalogPath), `${name}: references/indicator-catalog.md belum terpasang`);
+  const stratCatalogPath = path.join(home, '.claude', 'skills', name, 'references', 'strategy-catalog.md');
+  assert.ok(fs.existsSync(stratCatalogPath), `${name}: references/strategy-catalog.md belum terpasang`);
 
   const langByPkg = {
     'quentrade-quant-python': ['python', '.py'],
@@ -39,6 +41,17 @@ for (const name of fs.readdirSync(root)) {
       assert.ok(
         fs.existsSync(path.join(home, '.gemini', 'config', 'skills', name, 'assets', 'indicators', file)),
         `${name}: indikator ${file} gagal terpasang`
+      );
+    }
+
+    const srcStrategies = fs.readdirSync(path.join(root, '..', 'strategy', lang)).filter((f) => f.endsWith(ext));
+    assert.ok(srcStrategies.length > 0, `${lang} strategi kosong`);
+    const installedStratIdx = path.join(home, '.claude', 'skills', name, 'assets', 'strategies', 'INDEX.md');
+    assert.ok(fs.existsSync(installedStratIdx), `${name}: assets/strategies/INDEX.md belum terpasang`);
+    for (const file of srcStrategies) {
+      assert.ok(
+        fs.existsSync(path.join(home, '.gemini', 'config', 'skills', name, 'assets', 'strategies', file)),
+        `${name}: strategi ${file} gagal terpasang`
       );
     }
   }

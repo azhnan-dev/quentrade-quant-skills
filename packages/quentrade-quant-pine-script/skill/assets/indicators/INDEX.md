@@ -1,6 +1,6 @@
 # Indeks Indikator — Pine Script v6 (`//@version=6` + Webhook)
 
-Total 46 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
+Total 65 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel ini untuk memilih 2–4 file relevan sebelum membaca isi kodenya.
 
 | File | Kategori | Ringkasan |
 | --- | --- | --- |
@@ -17,11 +17,12 @@ Total 46 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel
 | `Auto-fib-retracement.pine` | Quantitative Signal | Auto fib retracement |
 | `Auto-pitchfork.pine` | Quantitative Signal | Auto pitchfork |
 | `Average-directional-index.pine` | Quantitative Signal | Average directional index |
+| `Average-true-range.pine` | Quantitative Signal | Average true range |
 | `Awesome-oscillator.pine` | Momentum & Oscillator | Awesome oscillator |
-| `Balance-of-power.pine` | Quantitative Signal | Balance of power |
 | `BBTrend.pine` | Trend & MA | BBTrend |
-| `Bollinger-Bands-%b.pine` | Volatility & Reversion | Bollinger Bands %b |
+| `Balance-of-power.pine` | Quantitative Signal | Balance of power |
 | `Bollinger-BandWidth.pine` | Volatility & Reversion | Bollinger Band Width |
+| `Bollinger-Bands-%b.pine` | Volatility & Reversion | Bollinger Bands %b |
 | `Bollinger-Bars.pine` | Volatility & Reversion | Bollinger Bars |
 | `BollingerBands.pine` | Volatility & Reversion | Bollinger Bands |
 | `Chaikin-money-flow.pine` | Volume & Flow | Chaikin money flow |
@@ -36,6 +37,7 @@ Total 46 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel
 | `Correlation-coefficient.pine` | Quantitative Signal | Correlation coefficient |
 | `Detrended-price-oscillator.pine` | Trend & MA | Detrended price oscillator |
 | `Donchian-channels.pine` | Level & Breakout | Donchian channels |
+| `Double-EMA.pine` | Trend & MA | Double EMA |
 | `Ease-of-movement.pine` | Quantitative Signal | Ease of movement |
 | `Elder's-force-index.pine` | Quantitative Signal | Elder's force index |
 | `Envelope.pine` | Quantitative Signal | Envelope |
@@ -45,8 +47,25 @@ Total 46 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel
 | `Hull-moving-average.pine` | Trend & MA | Hull moving average |
 | `Ichimoku-cloud.pine` | Trend & MA | Ichimoku cloud |
 | `Intraday-activity-profile.pine` | Session & Seasonality | Intraday activity profile |
+| `Keltner-channels.pine` | Volatility & Reversion | Keltner channels |
+| `MACD.pine` | Trend & MA | MACD |
+| `Money-flow-index.pine` | Volume & Flow | Money flow index |
+| `On-balance-volume.pine` | Volume & Flow | On balance volume |
+| `Parabolic-SAR.pine` | Quantitative Signal | Parabolic SAR |
+| `Pivot-points-standard.pine` | Level & Breakout | Pivot points standard |
+| `Rate-of-change.pine` | Quantitative Signal | Rate of change |
+| `Relative-strength-index.pine` | Quantitative Signal | Relative strength index |
 | `Rolling-period-high-low.pine` | Level & Breakout | Rolling-period high/low |
 | `Seasonality.pine` | Session & Seasonality | Seasonality Persistence |
+| `Simple-moving-average.pine` | Trend & MA | Simple moving average |
+| `Stochastic-RSI.pine` | Momentum & Oscillator | Stochastic RSI |
+| `Stochastic.pine` | Momentum & Oscillator | Stochastic |
+| `Supertrend.pine` | Trend & MA | Supertrend |
 | `TrenVolumeProfile.pine` | Volume & Flow | Trend Volume Profile & Reversal |
+| `Triple-EMA.pine` | Trend & MA | Triple EMA |
+| `True-strength-index.pine` | Quantitative Signal | True strength index |
+| `VWAP.pine` | Level & Breakout | VWAP |
 | `Volatility-cones.pine` | Volatility & Reversion | Volatility cones Breakout |
+| `Weighted-moving-average.pine` | Trend & MA | Weighted moving average |
+| `Williams-%R.pine` | Momentum & Oscillator | Williams %R |
 | `Woodies-CCI.pine` | Momentum & Oscillator | Woodies CCI |

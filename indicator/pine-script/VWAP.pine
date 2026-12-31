@@ -1,0 +1,72 @@
+//@version=6
+// Webhook URL: https://quentrade.com/api/v1/signal_bots/webhooks
+// TradingView Alert Condition: Any alert() function call
+strategy(
+    title="VWAP (Quentrade Webhook)",
+    shorttitle="VWAP QT",
+    overlay=true,
+    pyramiding=0,
+    initial_capital=1000,
+    default_qty_type=strategy.percent_of_equity,
+    default_qty_value=95,
+    commission_type=strategy.commission.percent,
+    commission_value=0.05,
+    slippage=2,
+    timeframe="",
+    timeframe_gaps=true
+)
+src = input.source(hlc3, "Source")
+sigLen = input.int(20, "EMA confirmation length", minval=1)
+
+qtBotId     = input.string("", "Quentrade bot_id", group="Quentrade Webhook")
+qtSecret    = input.string("", "Quentrade secret", group="Quentrade Webhook")
+qtAlertMode = input.string("custom", "Alert Mode", options=["custom", "strategy"], group="Quentrade Webhook")
+qtMarket    = input.string("futures", "market_type", options=["futures", "spot"], group="Quentrade Webhook")
+qtQuoteAmt  = input.float(10.0, "quote_amount", minval=0.1, group="Quentrade Webhook")
+qtOrderType = input.string("market", "order_type", options=["market", "limit"], group="Quentrade Webhook")
+qtLeverage  = input.int(3, "leverage", minval=1, maxval=125, group="Quentrade Webhook")
+
+f_qt_msg(string customAction, string tvAction, string orderId, bool isEntry) =>
+    string s = '{"bot_id":"' + qtBotId + '","secret":"' + qtSecret + '"'
+    if qtAlertMode == "strategy"
+        s += ',"action":"' + tvAction + '","pair":"' + syminfo.ticker + '","order_id":"' + orderId + '"'
+    else
+        s += ',"action":"' + customAction + '","pair":"' + syminfo.ticker + '","market_type":"' + qtMarket + '","order_type":"' + qtOrderType + '"'
+        if isEntry
+            s += ',"quote_amount":' + str.tostring(qtQuoteAmt, "#.########")
+            if qtOrderType == "limit"
+                s += ',"price":' + str.tostring(close)
+            if qtMarket == "futures"
+                s += ',"leverage":' + str.tostring(qtLeverage)
+    s + '}'
+
+vwapVal = ta.vwap(src)
+emaSig = ta.ema(close, sigLen)
+plot(vwapVal, "VWAP", color=#2962FF, linewidth=2)
+plot(emaSig, "EMA", color=#FF6D00)
+
+bool ready    = barstate.isconfirmed and bar_index >= sigLen + 1 and not na(vwapVal[1])
+bool longSig  = ready and close[1] <= vwapVal[1] and close > vwapVal and close > emaSig
+bool shortSig = ready and close[1] >= vwapVal[1] and close < vwapVal and close < emaSig
+
+if longSig
+    if strategy.position_size < 0
+        strategy.close("S")
+        alert(f_qt_msg("exit_short", "buy", "XS", false), alert.freq_once_per_bar_close)
+    if strategy.position_size <= 0
+        strategy.entry("L", strategy.long)
+        alert(f_qt_msg("entry_long", "buy", "L", true), alert.freq_once_per_bar_close)
+else if shortSig
+    if strategy.position_size > 0
+        strategy.close("L")
+        alert(f_qt_msg("exit_long", "sell", "XL", false), alert.freq_once_per_bar_close)
+    if qtMarket == "futures" and strategy.position_size >= 0
+        strategy.entry("S", strategy.short)
+        alert(f_qt_msg("entry_short", "sell", "S", true), alert.freq_once_per_bar_close)
+else if ready
+    if strategy.position_size > 0 and close < vwapVal
+        strategy.close("L")
+        alert(f_qt_msg("exit_long", "sell", "XL", false), alert.freq_once_per_bar_close)
+    else if strategy.position_size < 0 and close > vwapVal
+        strategy.close("S")
+        alert(f_qt_msg("exit_short", "buy", "XS", false), alert.freq_once_per_bar_close)

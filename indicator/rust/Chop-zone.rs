@@ -16,20 +16,22 @@ fn on_bar(ctx: &mut StrategyCtx) {
     let hi = ctx.highest(PERIODS);
     let lo = ctx.lowest(PERIODS);
     let hl_range = hi - lo;
-    let span = if hl_range > 0.0 { 25.0 / hl_range * lo } else { 0.0 };
+    let mut span = 0.0;
+    if hl_range > 0.0 {
+        span = 25.0 / hl_range * lo;
+    }
     let avg = ctx.hlc3();
-    let norm_slope = if has_prev && avg != 0.0 {
-        (ema34 - prev_ema) / avg * span
-    } else {
-        0.0
-    };
+    let mut norm_slope = 0.0;
+    if has_prev && avg != 0.0 {
+        norm_slope = (ema34 - prev_ema) / avg * span;
+    }
 
     let has_prev_slope = ctx.get("has_prev_slope", 0.0) > 0.0;
     let prev_slope = ctx.get("prev_slope", norm_slope);
     ctx.set("prev_slope", norm_slope);
     ctx.set("has_prev_slope", 1.0);
 
-    let warmup = if PERIODS > EMA_LEN { PERIODS } else { EMA_LEN } + 1;
+    let warmup = PERIODS.max(EMA_LEN) + 1;
     if ctx.bar_index() < warmup as f64 || !has_prev_slope {
         return;
     }

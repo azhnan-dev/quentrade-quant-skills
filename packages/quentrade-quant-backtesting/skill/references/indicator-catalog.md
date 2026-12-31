@@ -1,6 +1,6 @@
 # Katalog Indikator Quentrade
 
-Dokumen ini dibuat otomatis oleh `scripts/sync.js` dari `indicator/{python,rust,pine-script}` (46 keluarga indikator).
+Dokumen ini dibuat otomatis oleh `scripts/sync.js` dari `indicator/{python,rust,pine-script}` (65 keluarga indikator).
 
 ## Cara Menggunakan & Menggabungkan Indikator (Skala Ratusan Indikator)
 
@@ -29,9 +29,10 @@ Dokumen ini dibuat otomatis oleh `scripts/sync.js` dari `indicator/{python,rust,
 | Auto fib retracement | Quantitative Signal | Auto Fib Retracement Bounce & Target | `Auto-fib-retracement.py`, `Auto-fib-retracement.rs`, `Auto-fib-retracement.pine` |
 | Auto pitchfork | Level & Breakout | Auto Pitchfork Median Channel | `Auto-pitchfork.py`, `Auto-pitchfork.rs`, `Auto-pitchfork.pine` |
 | Average directional index | Trend & MA | Average Directional Index (ADX + DI Crossover) | `Average-directional-index.py`, `Average-directional-index.rs`, `Average-directional-index.pine` |
+| Average true range | Volatility & Reversion | Average True Range (ATR) Impulse Breakout | `Average-true-range.py`, `Average-true-range.rs`, `Average-true-range.pine` |
 | Awesome oscillator | Momentum & Oscillator | Awesome Oscillator Zero-Line Crossover | `Awesome-oscillator.py`, `Awesome-oscillator.rs`, `Awesome-oscillator.pine` |
-| Balance of power | Trend & MA | Balance of Power (BOP SMA Crossover) | `Balance-of-power.py`, `Balance-of-power.rs`, `Balance-of-power.pine` |
 | BBTrend | Trend & MA | BBTrend Zero-Line Crossover | `BBTrend.py`, `BBTrend.rs`, `BBTrend.pine` |
+| Balance of power | Trend & MA | Balance of Power (BOP SMA Crossover) | `Balance-of-power.py`, `Balance-of-power.rs`, `Balance-of-power.pine` |
 | Bollinger Band Width | Volatility & Reversion | Bollinger BandWidth Squeeze Breakout | `Bollinger-BandWidth.py`, `Bollinger-BandWidth.rs`, `Bollinger-BandWidth.pine` |
 | Bollinger Bands | Volatility & Reversion | Bollinger Bands Mean-Reversion | `BollingerBands.py`, `BollingerBands.rs`, `BollingerBands.pine` |
 | Bollinger Bands %b | Volatility & Reversion | Bollinger Bands %b Reversion & Breakout | `Bollinger-Bands-%b.py`, `Bollinger-Bands-%b.rs`, `Bollinger-Bands-%b.pine` |
@@ -47,7 +48,8 @@ Dokumen ini dibuat otomatis oleh `scripts/sync.js` dari `indicator/{python,rust,
 | Coppock curve | Quantitative Signal | Coppock Curve Zero-Line Crossover | `Coppock-curve.py`, `Coppock-curve.rs`, `Coppock-curve.pine` |
 | Correlation coefficient | Trend & MA | Pearson Correlation Coefficient (Trend Linearity) | `Correlation-coefficient.py`, `Correlation-coefficient.rs`, `Correlation-coefficient.pine` |
 | Detrended price oscillator | Trend & MA | Detrended Price Oscillator (DPO) Crossover | `Detrended-price-oscillator.py`, `Detrended-price-oscillator.rs`, `Detrended-price-oscillator.pine` |
-| Donchian channels | Level & Breakout | Donchian channels | `Donchian-channels.pine` |
+| Donchian channels | Level & Breakout | Donchian Channels Breakout | `Donchian-channels.py`, `Donchian-channels.rs`, `Donchian-channels.pine` |
+| Double EMA | Trend & MA | Double EMA (DEMA) Crossover | `Double-EMA.py`, `Double-EMA.rs`, `Double-EMA.pine` |
 | Ease of movement | Quantitative Signal | Ease of Movement (EOM) Zero-Line Crossover | `Ease-of-movement.py`, `Ease-of-movement.rs`, `Ease-of-movement.pine` |
 | Elder's force index | Quantitative Signal | Elder's Force Index (EFI) Crossover | `Elder's-force-index.py`, `Elder's-force-index.rs`, `Elder's-force-index.pine` |
 | Envelope | Momentum & Oscillator | Moving Average Envelope Mean-Reversion | `Envelope.py`, `Envelope.rs`, `Envelope.pine` |
@@ -57,8 +59,25 @@ Dokumen ini dibuat otomatis oleh `scripts/sync.js` dari `indicator/{python,rust,
 | Hull moving average | Trend & MA | Hull Moving Average (HMA) Slope Turn | `Hull-moving-average.py`, `Hull-moving-average.rs`, `Hull-moving-average.pine` |
 | Ichimoku cloud | Trend & MA | Ichimoku Cloud (TK Cross + Kumo Filter) | `Ichimoku-cloud.py`, `Ichimoku-cloud.rs`, `Ichimoku-cloud.pine` |
 | Intraday activity profile | Session & Seasonality | Intraday Activity Profile Breakout | `Intraday-activity-profile.py`, `Intraday-activity-profile.rs`, `Intraday-activity-profile.pine` |
+| Keltner channels | Volatility & Reversion | Keltner Channels Breakout | `Keltner-channels.py`, `Keltner-channels.rs`, `Keltner-channels.pine` |
+| MACD | Trend & MA | MACD Signal Line Crossover | `MACD.py`, `MACD.rs`, `MACD.pine` |
+| Money flow index | Volume & Flow | Money Flow Index (MFI Reversal) | `Money-flow-index.py`, `Money-flow-index.rs`, `Money-flow-index.pine` |
+| On balance volume | Volume & Flow | On Balance Volume (OBV) Signal Crossover | `On-balance-volume.py`, `On-balance-volume.rs`, `On-balance-volume.pine` |
+| Parabolic SAR | Quantitative Signal | Parabolic SAR Reversal | `Parabolic-SAR.py`, `Parabolic-SAR.rs`, `Parabolic-SAR.pine` |
+| Pivot points standard | Level & Breakout | Pivot Points Standard (Classic P/R1/S1 Breakout) | `Pivot-points-standard.py`, `Pivot-points-standard.rs`, `Pivot-points-standard.pine` |
+| Rate of change | Momentum & Oscillator | Rate of Change (ROC) Crossover | `Rate-of-change.py`, `Rate-of-change.rs`, `Rate-of-change.pine` |
+| Relative strength index | Momentum & Oscillator | Relative Strength Index (RSI Reversal) | `Relative-strength-index.py`, `Relative-strength-index.rs`, `Relative-strength-index.pine` |
 | Rolling period high low | Level & Breakout | Rolling Period High/Low Channel Breakout | `Rolling-period-high-low.py`, `Rolling-period-high-low.rs`, `Rolling-period-high-low.pine` |
 | Seasonality | Session & Seasonality | Cyclical Seasonality Persistence & Drift | `Seasonality.py`, `Seasonality.rs`, `Seasonality.pine` |
+| Simple moving average | Trend & MA | Simple Moving Average (SMA) Crossover | `Simple-moving-average.py`, `Simple-moving-average.rs`, `Simple-moving-average.pine` |
+| Stochastic | Momentum & Oscillator | Stochastic (%K / %D Oversold-Overbought Cross) | `Stochastic.py`, `Stochastic.rs`, `Stochastic.pine` |
+| Stochastic RSI | Momentum & Oscillator | Stochastic RSI Crossover | `Stochastic-RSI.py`, `Stochastic-RSI.rs`, `Stochastic-RSI.pine` |
+| Supertrend | Trend & MA | Supertrend Trend Flip | `Supertrend.py`, `Supertrend.rs`, `Supertrend.pine` |
 | Tren Volume Profile | Volume & Flow | Trend Volume Profile (Rolling VWAP & Signal) | `TrenVolumeProfile.py`, `TrenVolumeProfile.rs`, `TrenVolumeProfile.pine` |
+| Triple EMA | Trend & MA | Triple EMA (TEMA) Crossover | `Triple-EMA.py`, `Triple-EMA.rs`, `Triple-EMA.pine` |
+| True strength index | Quantitative Signal | True Strength Index (TSI) Signal Cross | `True-strength-index.py`, `True-strength-index.rs`, `True-strength-index.pine` |
+| VWAP | Level & Breakout | VWAP Crossover & Fair Value Anchor | `VWAP.py`, `VWAP.rs`, `VWAP.pine` |
 | Volatility cones | Volatility & Reversion | Volatility Cones Contraction Breakout | `Volatility-cones.py`, `Volatility-cones.rs`, `Volatility-cones.pine` |
+| Weighted moving average | Trend & MA | Weighted Moving Average (WMA) Crossover | `Weighted-moving-average.py`, `Weighted-moving-average.rs`, `Weighted-moving-average.pine` |
+| Williams %R | Momentum & Oscillator | Williams %R Reversal | `Williams-%R.py`, `Williams-%R.rs`, `Williams-%R.pine` |
 | Woodies CCI | Momentum & Oscillator | Woodies CCI (Zero-Line Cross & +100/-100 Hook) | `Woodies-CCI.py`, `Woodies-CCI.rs`, `Woodies-CCI.pine` |

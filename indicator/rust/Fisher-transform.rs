@@ -15,7 +15,10 @@ fn clamp_val(val: f64) -> f64 {
 
 fn on_bar(ctx: &mut StrategyCtx) {
     let bars_seen = (ctx.bar_index() as i64) + 1;
-    let win = if bars_seen < LENGTH { bars_seen } else { LENGTH };
+    let mut win = LENGTH;
+    if bars_seen < LENGTH {
+        win = bars_seen;
+    }
     let hl2_now = 0.5 * (ctx.high() + ctx.low());
     let mut hi = hl2_now;
     let mut lo = hl2_now;
@@ -31,7 +34,10 @@ fn on_bar(ctx: &mut StrategyCtx) {
 
     let prev_val = ctx.get("val", 0.0);
     let span = hi - lo;
-    let norm = if span > 0.0 { (hl2_now - lo) / span - 0.5 } else { 0.0 };
+    let mut norm = 0.0;
+    if span > 0.0 {
+        norm = (hl2_now - lo) / span - 0.5;
+    }
     let val = clamp_val(0.66 * norm + 0.67 * prev_val);
 
     let prev_fish1 = ctx.get("fish1", 0.0);

@@ -63,6 +63,32 @@ def bootstrap_mdd(r, sims=2000, block=5, seed=7):
     return out[int(0.5 * (sims - 1))], out[int(0.95 * (sims - 1))]
 
 
+def sortino(r, benchmark=0.0):
+    """Sortino per trade menggunakan downside deviation terhadap benchmark."""
+    mean = sum(r) / len(r)
+    down = [min(0.0, x - benchmark) ** 2 for x in r]
+    dd_var = sum(down) / len(r)
+    if dd_var <= 1e-18:
+        return None
+    return (mean - benchmark) / math.sqrt(dd_var)
+
+
+def quarter_kelly(r):
+    """Seperempat Kelly defensif (clamped [0, 1]) hanya untuk panduan ukuran risiko."""
+    wins = [x for x in r if x > 0]
+    losses = [-x for x in r if x < 0]
+    if not wins or not losses:
+        return 0.0
+    p = len(wins) / len(r)
+    avg_w = sum(wins) / len(wins)
+    avg_l = sum(losses) / len(losses)
+    payoff = avg_w / avg_l if avg_l > 0 else 0.0
+    if payoff <= 0:
+        return 0.0
+    kelly = p - (1.0 - p) / payoff
+    return max(0.0, min(1.0, 0.25 * kelly))
+
+
 def report(r, trials=1, extra_cost_bps=0.0, sr_std=None):
     if len(r) < 3:
         raise ValueError("minimal 3 trade")
@@ -73,16 +99,21 @@ def report(r, trials=1, extra_cost_bps=0.0, sr_std=None):
     assumed = sr_std is None
     sr_std = 1 / math.sqrt(len(r) - 1) if assumed else sr_std
     med, p95 = bootstrap_mdd(r)
+    tot_ret = math.prod(1 + x for x in r) - 1
+    mdd = max_drawdown(r)
     out = {
         "trades": len(r),
         "winrate": sum(x > 0 for x in r) / len(r),
         "expectancy": mean,
         "profit_factor": wins / losses if losses else None,
-        "total_return": math.prod(1 + x for x in r) - 1,
-        "max_drawdown": max_drawdown(r),
+        "total_return": tot_ret,
+        "max_drawdown": mdd,
+        "calmar_ratio": (tot_ret / mdd) if mdd > 1e-12 else None,
         "bootstrap_mdd_median": med,
         "bootstrap_mdd_p95": p95,
         "sharpe_per_trade": sr,
+        "sortino_per_trade": sortino(r),
+        "quarter_kelly": quarter_kelly(r),
         "skew": skew,
         "kurtosis": kurt,
         "psr_vs_zero": psr(r),

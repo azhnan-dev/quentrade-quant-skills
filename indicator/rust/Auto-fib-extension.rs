@@ -8,7 +8,7 @@ const LOWER_THRESHOLD: f64 = 1.0;
 const ENTRY_RATIO: f64 = 0.382;
 const TP_RATIO: f64 = 1.618;
 
-fn is_pivot_high(ctx: &mut StrategyCtx, half_len: i64, full_len: i64) -> bool {
+fn is_pivot_high(half_len: i64, full_len: i64) -> bool {
     let cand = ctx.high_at(half_len);
     let mut found = true;
     for i in 0..=full_len {
@@ -20,7 +20,7 @@ fn is_pivot_high(ctx: &mut StrategyCtx, half_len: i64, full_len: i64) -> bool {
     found
 }
 
-fn is_pivot_low(ctx: &mut StrategyCtx, half_len: i64, full_len: i64) -> bool {
+fn is_pivot_low(half_len: i64, full_len: i64) -> bool {
     let cand = ctx.low_at(half_len);
     let mut found = true;
     for i in 0..=full_len {
@@ -48,8 +48,8 @@ fn on_bar(ctx: &mut StrategyCtx) {
 
     let cand_h = ctx.high_at(HALF_DEPTH);
     let cand_l = ctx.low_at(HALF_DEPTH);
-    let mut has_h = is_pivot_high(ctx, HALF_DEPTH, DEPTH);
-    let mut has_l = is_pivot_low(ctx, HALF_DEPTH, DEPTH);
+    let mut has_h = is_pivot_high(HALF_DEPTH, DEPTH);
+    let mut has_l = is_pivot_low(HALF_DEPTH, DEPTH);
 
     if is_high_last > 0.5 && has_h {
         if cand_h > p0 {

@@ -1,0 +1,128 @@
+//@version=6
+// Webhook URL: https://quentrade.com/api/v1/signal_bots/webhooks
+// TradingView Alert Condition: Any alert() function call
+strategy(
+    title="EMA ADX Volume Regime (Quentrade Webhook)",
+    shorttitle="EMAADX QT",
+    overlay=true,
+    format=format.price,
+    precision=2,
+    pyramiding=0,
+    initial_capital=1000,
+    default_qty_type=strategy.percent_of_equity,
+    default_qty_value=95,
+    commission_type=strategy.commission.percent,
+    commission_value=0.05,
+    slippage=2,
+    timeframe="",
+    timeframe_gaps=true
+)
+
+fastLen  = input.int(21, "Fast EMA Length", minval=2)
+slowLen  = input.int(55, "Slow EMA Length", minval=5)
+adxLen   = input.int(14, "ADX Length", minval=2)
+adxMin   = input.float(22.0, "Min ADX Trend", minval=5.0, step=1.0)
+volLen   = input.int(20, "Volume SMA Length", minval=2)
+volMult  = input.float(1.1, "Volume Expansion Multiplier", minval=0.5, step=0.1)
+atrLen   = input.int(14, "ATR Length", minval=2)
+slMult   = input.float(1.5, "Initial Stop ATR Multiplier", minval=0.5, step=0.1)
+tpR      = input.float(2.5, "Take Profit R-Multiple", minval=0.5, step=0.5)
+
+qtBotId     = input.string("", "Quentrade bot_id", group="Quentrade Webhook")
+qtSecret    = input.string("", "Quentrade secret", group="Quentrade Webhook")
+qtAlertMode = input.string("custom", "Alert Mode", options=["custom", "strategy"], group="Quentrade Webhook")
+qtMarket    = input.string("futures", "market_type", options=["futures", "spot"], group="Quentrade Webhook")
+qtQuoteAmt  = input.float(10.0, "quote_amount", minval=0.1, group="Quentrade Webhook")
+qtOrderType = input.string("market", "order_type", options=["market", "limit"], group="Quentrade Webhook")
+qtLeverage  = input.int(3, "leverage", minval=1, maxval=125, group="Quentrade Webhook")
+
+f_qt_msg(string customAction, string tvAction, string orderId, bool isEntry) =>
+    string s = '{"bot_id":"' + qtBotId + '","secret":"' + qtSecret + '"'
+    if qtAlertMode == "strategy"
+        s += ',"action":"' + tvAction + '","pair":"' + syminfo.ticker + '","order_id":"' + orderId + '"'
+    else
+        s += ',"action":"' + customAction + '","pair":"' + syminfo.ticker + '","market_type":"' + qtMarket + '","order_type":"' + qtOrderType + '"'
+        if isEntry
+            s += ',"quote_amount":' + str.tostring(qtQuoteAmt, "#.########")
+            if qtOrderType == "limit"
+                s += ',"price":' + str.tostring(close)
+            if qtMarket == "futures"
+                s += ',"leverage":' + str.tostring(qtLeverage)
+    s + '}'
+
+fastEma     = ta.ema(close, fastLen)
+slowEma     = ta.ema(close, slowLen)
+[_, _, adxVal] = ta.dmi(adxLen, adxLen)
+volMa       = ta.sma(volume, volLen)
+atrVal      = ta.atr(atrLen)
+
+plot(fastEma, "Fast EMA", color=#00E676, linewidth=2)
+plot(slowEma, "Slow EMA", color=#FF5252, linewidth=2)
+
+var float entryPx = na
+var float slPrice = na
+var float tpPrice = na
+var float riskAmt = na
+
+bool ready    = barstate.isconfirmed and bar_index >= slowLen + 2 and not na(fastEma[1]) and not na(slowEma[1])
+bool volOk    = volume > volMa * volMult
+bool bullX    = fastEma[1] <= slowEma[1] and fastEma > slowEma
+bool bearX    = fastEma[1] >= slowEma[1] and fastEma < slowEma
+bool longSig  = ready and bullX and adxVal >= adxMin and volOk
+bool shortSig = ready and bearX and adxVal >= adxMin and volOk
+
+if strategy.position_size > 0 and not na(entryPx) and high >= entryPx + riskAmt
+    slPrice := math.max(slPrice, entryPx)
+else if strategy.position_size < 0 and not na(entryPx) and low <= entryPx - riskAmt
+    slPrice := math.min(slPrice, entryPx)
+
+bool exitLongHit  = ready and strategy.position_size > 0 and (close <= slPrice or close >= tpPrice or fastEma < slowEma)
+bool exitShortHit = ready and strategy.position_size < 0 and (close >= slPrice or close <= tpPrice or fastEma > slowEma)
+
+if longSig
+    if strategy.position_size < 0
+        strategy.close("S")
+        entryPx := na
+        slPrice := na
+        tpPrice := na
+        riskAmt := na
+        alert(f_qt_msg("exit_short", "buy", "XS", false), alert.freq_once_per_bar_close)
+    if strategy.position_size <= 0
+        float risk = math.max(slMult * atrVal, close * 0.002)
+        entryPx := close
+        riskAmt := risk
+        slPrice := close - risk
+        tpPrice := close + tpR * risk
+        strategy.entry("L", strategy.long)
+        alert(f_qt_msg("entry_long", "buy", "L", true), alert.freq_once_per_bar_close)
+else if shortSig
+    if strategy.position_size > 0
+        strategy.close("L")
+        entryPx := na
+        slPrice := na
+        tpPrice := na
+        riskAmt := na
+        alert(f_qt_msg("exit_long", "sell", "XL", false), alert.freq_once_per_bar_close)
+    if qtMarket == "futures" and strategy.position_size >= 0
+        float risk = math.max(slMult * atrVal, close * 0.002)
+        entryPx := close
+        riskAmt := risk
+        slPrice := close + risk
+        tpPrice := close - tpR * risk
+        strategy.entry("S", strategy.short)
+        alert(f_qt_msg("entry_short", "sell", "S", true), alert.freq_once_per_bar_close)
+else
+    if exitLongHit
+        strategy.close("L")
+        entryPx := na
+        slPrice := na
+        tpPrice := na
+        riskAmt := na
+        alert(f_qt_msg("exit_long", "sell", "XL", false), alert.freq_once_per_bar_close)
+    if exitShortHit
+        strategy.close("S")
+        entryPx := na
+        slPrice := na
+        tpPrice := na
+        riskAmt := na
+        alert(f_qt_msg("exit_short", "buy", "XS", false), alert.freq_once_per_bar_close)

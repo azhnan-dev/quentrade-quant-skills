@@ -5,7 +5,7 @@ const P_LEN: i64 = 10;
 const X_COEFF: f64 = 1.0;
 const Q_LEN: i64 = 9;
 
-fn calc_stop_short(ctx: &mut StrategyCtx) -> f64 {
+fn calc_stop_short() -> f64 {
     let mut best = ctx.highest_at(P_LEN, 0) - X_COEFF * ctx.atr_at(P_LEN, 0);
     for k in 1..Q_LEN {
         let fhs = ctx.highest_at(P_LEN, k) - X_COEFF * ctx.atr_at(P_LEN, k);
@@ -16,7 +16,7 @@ fn calc_stop_short(ctx: &mut StrategyCtx) -> f64 {
     best
 }
 
-fn calc_stop_long(ctx: &mut StrategyCtx) -> f64 {
+fn calc_stop_long() -> f64 {
     let mut best = ctx.lowest_at(P_LEN, 0) + X_COEFF * ctx.atr_at(P_LEN, 0);
     for k in 1..Q_LEN {
         let fls = ctx.lowest_at(P_LEN, k) + X_COEFF * ctx.atr_at(P_LEN, k);
@@ -28,8 +28,8 @@ fn calc_stop_long(ctx: &mut StrategyCtx) -> f64 {
 }
 
 fn on_bar(ctx: &mut StrategyCtx) {
-    let stop_short = calc_stop_short(ctx);
-    let stop_long = calc_stop_long(ctx);
+    let stop_short = calc_stop_short();
+    let stop_long = calc_stop_long();
     let has_prev = ctx.get("has_prev", 0.0) > 0.0;
     let prev_stop_short = ctx.get("prev_stop_short", stop_short);
     let prev_stop_long = ctx.get("prev_stop_long", stop_long);

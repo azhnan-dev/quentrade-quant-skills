@@ -17,7 +17,10 @@ fn on_bar(ctx: &mut StrategyCtx) {
     ctx.set("prev_short_ce", short_ce);
     ctx.set("has_prev", 1.0);
 
-    let warmup = if LENGTH > ATR_LEN { LENGTH } else { ATR_LEN };
+    let mut warmup = ATR_LEN;
+    if LENGTH > ATR_LEN {
+        warmup = LENGTH;
+    }
     if ctx.bar_index() < warmup as f64 || !has_prev {
         return;
     }

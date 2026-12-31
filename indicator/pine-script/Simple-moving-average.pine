@@ -1,0 +1,64 @@
+//@version=6
+// Webhook URL: https://quentrade.com/api/v1/signal_bots/webhooks
+// TradingView Alert Condition: Any alert() function call
+strategy(
+    title="Simple moving average (Quentrade Webhook)",
+    shorttitle="SMA QT",
+    overlay=true,
+    pyramiding=0,
+    initial_capital=1000,
+    default_qty_type=strategy.percent_of_equity,
+    default_qty_value=95,
+    commission_type=strategy.commission.percent,
+    commission_value=0.05,
+    slippage=2,
+    timeframe="",
+    timeframe_gaps=true
+)
+len = input.int(20, minval=1, title="Length")
+src = input.source(close, title="Source")
+offset = input.int(0, "Offset", minval=-500, maxval=500, display=display.none)
+
+qtBotId     = input.string("", "Quentrade bot_id", group="Quentrade Webhook")
+qtSecret    = input.string("", "Quentrade secret", group="Quentrade Webhook")
+qtAlertMode = input.string("custom", "Alert Mode", options=["custom", "strategy"], group="Quentrade Webhook")
+qtMarket    = input.string("futures", "market_type", options=["futures", "spot"], group="Quentrade Webhook")
+qtQuoteAmt  = input.float(10.0, "quote_amount", minval=0.1, group="Quentrade Webhook")
+qtOrderType = input.string("market", "order_type", options=["market", "limit"], group="Quentrade Webhook")
+qtLeverage  = input.int(3, "leverage", minval=1, maxval=125, group="Quentrade Webhook")
+
+f_qt_msg(string customAction, string tvAction, string orderId, bool isEntry) =>
+    string s = '{"bot_id":"' + qtBotId + '","secret":"' + qtSecret + '"'
+    if qtAlertMode == "strategy"
+        s += ',"action":"' + tvAction + '","pair":"' + syminfo.ticker + '","order_id":"' + orderId + '"'
+    else
+        s += ',"action":"' + customAction + '","pair":"' + syminfo.ticker + '","market_type":"' + qtMarket + '","order_type":"' + qtOrderType + '"'
+        if isEntry
+            s += ',"quote_amount":' + str.tostring(qtQuoteAmt, "#.########")
+            if qtOrderType == "limit"
+                s += ',"price":' + str.tostring(close)
+            if qtMarket == "futures"
+                s += ',"leverage":' + str.tostring(qtLeverage)
+    s + '}'
+
+out = ta.sma(src, len)
+plot(out, title="SMA", color=#2962FF, offset=offset)
+
+bool ready    = barstate.isconfirmed and bar_index >= len + 1 and not na(out[1]) and not na(src[1])
+bool longSig  = ready and src[1] <= out[1] and src > out
+bool shortSig = ready and src[1] >= out[1] and src < out
+
+if longSig
+    if strategy.position_size < 0
+        strategy.close("S")
+        alert(f_qt_msg("exit_short", "buy", "XS", false), alert.freq_once_per_bar_close)
+    if strategy.position_size <= 0
+        strategy.entry("L", strategy.long)
+        alert(f_qt_msg("entry_long", "buy", "L", true), alert.freq_once_per_bar_close)
+else if shortSig
+    if strategy.position_size > 0
+        strategy.close("L")
+        alert(f_qt_msg("exit_long", "sell", "XL", false), alert.freq_once_per_bar_close)
+    if qtMarket == "futures" and strategy.position_size >= 0
+        strategy.entry("S", strategy.short)
+        alert(f_qt_msg("entry_short", "sell", "S", true), alert.freq_once_per_bar_close)

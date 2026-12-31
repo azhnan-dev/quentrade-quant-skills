@@ -4,7 +4,7 @@
 const CCI_TURBO_LEN: i64 = 6;
 const CCI_14_LEN: i64 = 14;
 
-fn cci_close(ctx: &mut StrategyCtx, shift: i64, length: i64) -> f64 {
+fn cci_close(shift: i64, length: i64) -> f64 {
     let mut total = 0.0;
     for k in 0..length {
         total += ctx.close_at(shift + k);
@@ -26,14 +26,14 @@ fn on_bar(ctx: &mut StrategyCtx) {
         return;
     }
 
-    let cci_turbo = cci_close(ctx, 0, CCI_TURBO_LEN);
-    let prev_turbo = cci_close(ctx, 1, CCI_TURBO_LEN);
-    let cci14 = cci_close(ctx, 0, CCI_14_LEN);
-    let cci14_1 = cci_close(ctx, 1, CCI_14_LEN);
-    let cci14_2 = cci_close(ctx, 2, CCI_14_LEN);
-    let cci14_3 = cci_close(ctx, 3, CCI_14_LEN);
-    let cci14_4 = cci_close(ctx, 4, CCI_14_LEN);
-    let cci14_5 = cci_close(ctx, 5, CCI_14_LEN);
+    let cci_turbo = cci_close(0, CCI_TURBO_LEN);
+    let prev_turbo = cci_close(1, CCI_TURBO_LEN);
+    let cci14 = cci_close(0, CCI_14_LEN);
+    let cci14_1 = cci_close(1, CCI_14_LEN);
+    let cci14_2 = cci_close(2, CCI_14_LEN);
+    let cci14_3 = cci_close(3, CCI_14_LEN);
+    let cci14_4 = cci_close(4, CCI_14_LEN);
+    let cci14_5 = cci_close(5, CCI_14_LEN);
 
     let last5_up = cci14_5 > 0.0 && cci14_4 > 0.0 && cci14_3 > 0.0 && cci14_2 > 0.0 && cci14_1 > 0.0;
     let last5_dn = cci14_5 < 0.0 && cci14_4 < 0.0 && cci14_3 < 0.0 && cci14_2 < 0.0 && cci14_1 < 0.0;

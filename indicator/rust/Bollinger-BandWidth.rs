@@ -26,7 +26,10 @@ fn on_bar(ctx: &mut StrategyCtx) {
     let dev_0 = MULT * var_0.sqrt();
     let upper = basis + dev_0;
     let lower = basis - dev_0;
-    let bbw_now = if basis != 0.0 { (upper - lower) / basis * 100.0 } else { 0.0 };
+    let mut bbw_now = 0.0;
+    if basis != 0.0 {
+        bbw_now = (upper - lower) / basis * 100.0;
+    }
 
     let mut bbw_prev = 0.0;
     let mut hi_prev = 0.0;
@@ -41,7 +44,10 @@ fn on_bar(ctx: &mut StrategyCtx) {
         let m_dx = sum_dx * inv_n;
         let b_k = ref_c + m_dx;
         let v_k = (sum_dx2 * inv_n - m_dx * m_dx).max(0.0);
-        let bbw_k = if b_k != 0.0 { 2.0 * MULT * v_k.sqrt() / b_k * 100.0 } else { 0.0 };
+        let mut bbw_k = 0.0;
+        if b_k != 0.0 {
+            bbw_k = 2.0 * MULT * v_k.sqrt() / b_k * 100.0;
+        }
 
         if k == 1 {
             bbw_prev = bbw_k;

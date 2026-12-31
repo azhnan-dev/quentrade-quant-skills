@@ -32,5 +32,7 @@ Menulis strategi Pine Script v6 yang non-repaint, memperhitungkan fee & slippage
 | references/exchanges.json | memilih exchange dan format simbol |
 | references/pine.md | selalu saat menulis atau mengonversi indikator Pine Script |
 | references/indicator-catalog.md | melihat katalog seluruh indikator & aturan penggabungan berlapis |
+| references/strategy-catalog.md | melihat katalog strategi multi-indikator + manajemen risiko |
 | assets/indicators/INDEX.md | indeks & contoh indikator Pine Script v6 + webhook siap pakai |
+| assets/strategies/INDEX.md | indeks & contoh strategi multi-indikator Pine Script v6 siap pakai |
 | assets/htf_delta_breakout.pine | template lengkap strategi HTF + alert webhook Quentrade |

@@ -27,10 +27,12 @@ Menguji apakah sebuah strategi punya edge menggunakan simulasi konservatif sebel
 | File | Baca ketika |
 | --- | --- |
 | references/quant-protocol.md | selalu, di awal |
+| references/quant-multi-asset.md | menguji stat-arb, carry/funding, atau portofolio risk-parity |
 | references/quentrade-integration.md | memverifikasi kompatibilitas Signal Bot IDE atau webhook |
 | references/orderflow.md | menilai asumsi order flow vs OHLCV proxy |
 | references/exchanges.json | mengecek pasar, kontrak, dan maker/taker |
 | references/validation.md | selalu sebelum memberi vonis hasil backtest |
 | references/indicator-catalog.md | memetakan katalog indikator & merancang uji ablasi gabungan |
+| references/strategy-catalog.md | memilih baseline strategi multi-indikator untuk uji walk-forward |
 | scripts/engine.py | simulasi bar konservatif & walk-forward splitter |
-| scripts/validate.py | hitung PSR, DSR, stress test biaya, bootstrap drawdown |
+| scripts/validate.py | hitung PSR, DSR, Sortino, Calmar, Quarter-Kelly, stress test, bootstrap MDD |

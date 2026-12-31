@@ -5,14 +5,17 @@ const LENGTH: i64 = 10;
 const HV_MA_LEN: i64 = 20;
 const ANNUAL: f64 = 365.0;
 
-fn calc_hv(ctx: &mut StrategyCtx, length: i64) -> f64 {
+fn calc_hv(length: i64) -> f64 {
     let mut rets_sum = 0.0;
     let mut rets_sq = 0.0;
     let n = length as f64;
     for k in 0..length {
         let c0 = ctx.close_at(k);
         let c1 = ctx.close_at(k + 1);
-        let r = if c0 > 0.0 && c1 > 0.0 { (c0 / c1).ln() } else { 0.0 };
+        let mut r = 0.0;
+        if c0 > 0.0 && c1 > 0.0 {
+            r = (c0 / c1).ln();
+        }
         rets_sum += r;
         rets_sq += r * r;
     }
@@ -26,7 +29,7 @@ fn on_bar(ctx: &mut StrategyCtx) {
         return;
     }
 
-    let hv = calc_hv(ctx, LENGTH);
+    let hv = calc_hv(LENGTH);
     let alpha = 2.0 / ((HV_MA_LEN + 1) as f64);
     let mut hv_ma = hv;
     let mut prev_hv = hv;

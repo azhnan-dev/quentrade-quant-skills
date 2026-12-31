@@ -1,0 +1,113 @@
+//@version=6
+// Webhook URL: https://quentrade.com/api/v1/signal_bots/webhooks
+// TradingView Alert Condition: Any alert() function call
+strategy(
+    title="Ichimoku Supertrend Flow (Quentrade Webhook)",
+    shorttitle="IchiST QT",
+    overlay=true,
+    format=format.price,
+    precision=2,
+    pyramiding=0,
+    initial_capital=1000,
+    default_qty_type=strategy.percent_of_equity,
+    default_qty_value=95,
+    commission_type=strategy.commission.percent,
+    commission_value=0.05,
+    slippage=2,
+    timeframe="",
+    timeframe_gaps=true
+)
+
+tenkanLen  = input.int(9, "Tenkan Length", minval=1)
+kijunLen   = input.int(26, "Kijun Length", minval=1)
+senkouLen  = input.int(52, "Senkou Span B Length", minval=1)
+kumoOffset = input.int(26, "Kumo Displacement", minval=1)
+stPeriod   = input.int(10, "Supertrend ATR Period", minval=1)
+stMult     = input.float(3.0, "Supertrend Multiplier", minval=0.5, step=0.1)
+mfiLen     = input.int(14, "MFI Length", minval=2)
+mfiBull    = input.float(52.0, "MFI Bull Min", minval=50.0, maxval=90.0)
+mfiBear    = input.float(48.0, "MFI Bear Max", minval=10.0, maxval=50.0)
+atrLen     = input.int(14, "Hard SL ATR Length", minval=2)
+slMult     = input.float(2.5, "Hard Cap SL ATR Multiplier", minval=0.5, step=0.1)
+
+qtBotId     = input.string("", "Quentrade bot_id", group="Quentrade Webhook")
+qtSecret    = input.string("", "Quentrade secret", group="Quentrade Webhook")
+qtAlertMode = input.string("custom", "Alert Mode", options=["custom", "strategy"], group="Quentrade Webhook")
+qtMarket    = input.string("futures", "market_type", options=["futures", "spot"], group="Quentrade Webhook")
+qtQuoteAmt  = input.float(10.0, "quote_amount", minval=0.1, group="Quentrade Webhook")
+qtOrderType = input.string("market", "order_type", options=["market", "limit"], group="Quentrade Webhook")
+qtLeverage  = input.int(3, "leverage", minval=1, maxval=125, group="Quentrade Webhook")
+
+f_qt_msg(string customAction, string tvAction, string orderId, bool isEntry) =>
+    string s = '{"bot_id":"' + qtBotId + '","secret":"' + qtSecret + '"'
+    if qtAlertMode == "strategy"
+        s += ',"action":"' + tvAction + '","pair":"' + syminfo.ticker + '","order_id":"' + orderId + '"'
+    else
+        s += ',"action":"' + customAction + '","pair":"' + syminfo.ticker + '","market_type":"' + qtMarket + '","order_type":"' + qtOrderType + '"'
+        if isEntry
+            s += ',"quote_amount":' + str.tostring(qtQuoteAmt, "#.########")
+            if qtOrderType == "limit"
+                s += ',"price":' + str.tostring(close)
+            if qtMarket == "futures"
+                s += ',"leverage":' + str.tostring(qtLeverage)
+    s + '}'
+
+donchAvg(int len) =>
+    math.avg(ta.highest(high, len), ta.lowest(low, len))
+
+tenkanRaw = donchAvg(tenkanLen)
+kijunRaw  = donchAvg(kijunLen)
+spanA     = math.avg(tenkanRaw[kumoOffset], kijunRaw[kumoOffset])
+spanB     = donchAvg(senkouLen)[kumoOffset]
+cloudTop  = math.max(spanA, spanB)
+cloudBot  = math.min(spanA, spanB)
+
+[stVal, tvStDir] = ta.supertrend(stMult, stPeriod)
+bool stBull      = tvStDir < 0
+bool prevStBull  = nz(stBull[1], stBull)
+mfiVal           = ta.mfi(hlc3, mfiLen)
+atrVal           = ta.atr(atrLen)
+
+pA = plot(spanA, "Senkou Span A", color=color.new(#26A69A, 40))
+pB = plot(spanB, "Senkou Span B", color=color.new(#EF5350, 40))
+fill(pA, pB, color=spanA >= spanB ? color.new(#26A69A, 85) : color.new(#EF5350, 85))
+plot(stVal, "Supertrend", color=stBull ? #00C853 : #FF5252, style=plot.style_linebr)
+
+var float slPrice = na
+
+bool ready    = barstate.isconfirmed and bar_index >= senkouLen + kumoOffset + 2 and not na(cloudTop) and not na(cloudTop[1])
+bool longTrig = not prevStBull or close[1] <= cloudTop[1]
+bool shrtTrig = prevStBull or close[1] >= cloudBot[1]
+bool longSig  = ready and close > cloudTop and stBull and mfiVal > mfiBull and longTrig
+bool shortSig = ready and close < cloudBot and not stBull and mfiVal < mfiBear and shrtTrig
+
+bool exitLongHit  = ready and strategy.position_size > 0 and (not stBull or close <= slPrice)
+bool exitShortHit = ready and strategy.position_size < 0 and (stBull or close >= slPrice)
+
+if longSig
+    if strategy.position_size < 0
+        strategy.close("S")
+        slPrice := na
+        alert(f_qt_msg("exit_short", "buy", "XS", false), alert.freq_once_per_bar_close)
+    if strategy.position_size <= 0
+        slPrice := close - math.max(slMult * atrVal, close * 0.002)
+        strategy.entry("L", strategy.long)
+        alert(f_qt_msg("entry_long", "buy", "L", true), alert.freq_once_per_bar_close)
+else if shortSig
+    if strategy.position_size > 0
+        strategy.close("L")
+        slPrice := na
+        alert(f_qt_msg("exit_long", "sell", "XL", false), alert.freq_once_per_bar_close)
+    if qtMarket == "futures" and strategy.position_size >= 0
+        slPrice := close + math.max(slMult * atrVal, close * 0.002)
+        strategy.entry("S", strategy.short)
+        alert(f_qt_msg("entry_short", "sell", "S", true), alert.freq_once_per_bar_close)
+else
+    if exitLongHit
+        strategy.close("L")
+        slPrice := na
+        alert(f_qt_msg("exit_long", "sell", "XL", false), alert.freq_once_per_bar_close)
+    if exitShortHit
+        strategy.close("S")
+        slPrice := na
+        alert(f_qt_msg("exit_short", "buy", "XS", false), alert.freq_once_per_bar_close)

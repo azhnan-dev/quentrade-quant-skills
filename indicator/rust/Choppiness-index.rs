@@ -3,7 +3,7 @@
 
 const LENGTH: i64 = 14;
 
-fn chop(ctx: &mut StrategyCtx, shift: i64, length: i64) -> f64 {
+fn chop(shift: i64, length: i64) -> f64 {
     let mut tr_sum = 0.0;
     let mut hi = ctx.high_at(shift);
     let mut lo = ctx.low_at(shift);
@@ -33,8 +33,8 @@ fn on_bar(ctx: &mut StrategyCtx) {
         return;
     }
 
-    let ci = chop(ctx, 0, LENGTH);
-    let prev_ci = chop(ctx, 1, LENGTH);
+    let ci = chop(0, LENGTH);
+    let prev_ci = chop(1, LENGTH);
     let ma = ctx.sma(LENGTH);
     let prev_ma = ctx.sma_at(LENGTH, 1);
     let c = ctx.close();

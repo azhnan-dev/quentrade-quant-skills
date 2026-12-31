@@ -35,11 +35,15 @@ flowchart LR
 | Paket | Fokus & Runtime | Kemampuan Utama | Direktori |
 | :--- | :--- | :--- | :--- |
 | `quentrade-quant-rust` | Rust (`fn on_bar(ctx: &mut StrategyCtx)`) | Strategy Builder Native Rust DSL (`for`/`while`, helper `fn`, `55+ ctx.*`, `ctx.pnl_pct()`, `set`/`get`), order flow, risk gate, starter crate `quant-core` | [packages/quentrade-quant-rust](./packages/quentrade-quant-rust) |
-| `quentrade-quant-python` | Python (`def on_bar(ctx):`) | Strategy Builder Python 3.11 AST (`math`/`statistics`/`collections`/`dataclasses`, `55+ ctx.*`), kalkulasi fitur order flow (`orderflow.py`), klien webhook dry-run | [packages/quentrade-quant-python](./packages/quentrade-quant-python) |
+| `quentrade-quant-python` | Python (`def on_bar(ctx):`) | Strategy Builder Python 3.11 AST (`math`/`statistics`/`collections`/`dataclasses`, `55+ ctx.*`), kalkulasi fitur order flow (`orderflow.py`), riset stat-arb/carry/risk guard (`quant_research.py`), parser funding & L2 (`derivatives_feed.py`), klien webhook dry-run | [packages/quentrade-quant-python](./packages/quentrade-quant-python) |
 | `quentrade-quant-pine-script` | Pine Script v6 (`//@version=6`) | Strategi non-repaint (`barstate.isconfirmed`), proxy volume delta, filter HTF (`htf_delta_breakout.pine`), helper alert webhook Quentrade `f_qt_msg` | [packages/quentrade-quant-pine-script](./packages/quentrade-quant-pine-script) |
-| `quentrade-quant-backtesting` | Backtesting & Statistik | Engine konservatif (`engine.py`), TP/SL intrabar cooldown, reversal markers, walk-forward, PSR, Deflated Sharpe, bootstrap (`validate.py`) | [packages/quentrade-quant-backtesting](./packages/quentrade-quant-backtesting) |
+| `quentrade-quant-backtesting` | Backtesting & Statistik | Engine konservatif (`engine.py`), TP/SL intrabar cooldown, reversal markers, walk-forward, PSR, Deflated Sharpe, Sortino, Calmar, Quarter-Kelly, bootstrap (`validate.py`) | [packages/quentrade-quant-backtesting](./packages/quentrade-quant-backtesting) |
 
-Seluruh koleksi contoh indikator terindeks di [`core/indicator-catalog.md`](./core/indicator-catalog.md) (saat ini **14 keluarga indikator** lintas Python, Rust, dan Pine Script v6).
+Seluruh koleksi contoh terindeks otomatis:
+
+- [`core/indicator-catalog.md`](./core/indicator-catalog.md): **65 keluarga indikator** lintas Python, Rust, dan Pine Script v6.
+- [`core/strategy-catalog.md`](./core/strategy-catalog.md): **5 strategi multi-indikator** (rezim + level + trigger + SL/TP/trailing/time stop) di tiga bahasa, lihat [`strategy/README.md`](./strategy/README.md).
+- [`core/quant-multi-asset.md`](./core/quant-multi-asset.md): panduan stat-arb, funding/basis carry, volatility targeting, dan `RiskGuard` (modul `quant_research.py` & `derivatives_feed.py` di skill Python).
 
 ---
 
@@ -178,12 +182,13 @@ quentrade-quant-skills/
 ├── .github/workflows/publish-npm.yml  # Auto sync, test, bump version, publish npm + GitHub Packages + Release
 ├── core/                              # Sumber bersama (installer, exchanges, protokol, katalog & referensi)
 ├── indicator/                         # Koleksi indikator (python/, rust/, pine-script/) yang dibundel ke skill
+├── strategy/                          # Template strategi multi-indikator + manajemen risiko (python/, rust/, pine-script/)
 ├── packages/                          # 4 paket npm berdiri sendiri (berkas spesifik di packages/<nama>/skill/)
-├── scripts/                           # sync.js untuk menyinkronkan core/ & indicator/ serta katalog otomatis
+├── scripts/                           # sync.js untuk menyinkronkan core/, indicator/ & strategy/ serta katalog otomatis
 └── test/                              # Uji otomatis installer JS & modul kuantitatif Python
 ```
 
-Edit berkas bersama di `core/` atau tambahkan indikator baru ke `indicator/{python,rust,pine-script}/`, lalu verifikasi secara lokal bila perlu:
+Edit berkas bersama di `core/` atau tambahkan indikator/strategi baru ke `indicator/{python,rust,pine-script}/` dan `strategy/{python,rust,pine-script}/`, lalu verifikasi secara lokal bila perlu:
 
 ```bash
 npm run sync
@@ -193,7 +198,7 @@ cargo test --manifest-path packages/quentrade-quant-rust/skill/assets/quant-core
 
 ### Alur Auto-Update ke npm, GitHub Packages & GitHub Releases
 
-Setiap `git push` ke branch `main` (pada `core/**`, `indicator/**`, `packages/**`, atau `scripts/**`) otomatis memicu [`.github/workflows/publish-npm.yml`](./.github/workflows/publish-npm.yml):
+Setiap `git push` ke branch `main` (pada `core/**`, `indicator/**`, `strategy/**`, `packages/**`, atau `scripts/**`) otomatis memicu [`.github/workflows/publish-npm.yml`](./.github/workflows/publish-npm.yml):
 
 1. Menjalankan `node scripts/sync.js` & `npm test`.
 2. Jika `version` paket sudah ada di npm, workflow **otomatis menaikkan patch version** (misal `0.1.1 -> 0.1.2`).

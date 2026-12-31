@@ -4,7 +4,7 @@
 const LENGTH: i64 = 20;
 const ENTRY_THRESH: f64 = 0.5;
 
-fn trend_corr(ctx: &mut StrategyCtx, shift: i64, length: i64) -> f64 {
+fn trend_corr(shift: i64, length: i64) -> f64 {
     let ref_x = ctx.close_at(shift);
     let n = length as f64;
     let mean_y = -0.5 * ((length - 1) as f64);
@@ -36,8 +36,8 @@ fn on_bar(ctx: &mut StrategyCtx) {
         return;
     }
 
-    let r_now = trend_corr(ctx, 0, LENGTH);
-    let r_prev = trend_corr(ctx, 1, LENGTH);
+    let r_now = trend_corr(0, LENGTH);
+    let r_prev = trend_corr(1, LENGTH);
 
     let long_sig = r_prev <= ENTRY_THRESH && r_now > ENTRY_THRESH;
     let short_sig = r_prev >= -ENTRY_THRESH && r_now < -ENTRY_THRESH;
