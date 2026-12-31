@@ -93,8 +93,8 @@ To **update all currently installed skills to the latest version** anytime from 
 
 ```bash
 curl -fsSL https://quentrade.com/quant-skill/latest/install | bash -s -- --update
-# or use the auto-installed launcher:
-~/.local/bin/quentrade-skill update
+# or simply run anywhere:
+quentrade-skill update
 ```
 
 ### From npm Registry (Interactive Wizard / CLI)
@@ -160,7 +160,7 @@ quentrade-quant-rust uninstall                            # Remove skill before 
 ```
 
 > [!TIP]
-> Run `<skill-name> update` (or `~/.local/bin/quentrade-skill update`) to refresh installed skills, and run `uninstall` prior to `npm uninstall -g`.
+> Run `<skill-name> update` (or `quentrade-skill update`) to refresh installed skills, and run `uninstall` prior to `npm uninstall -g`.
 
 ---
 

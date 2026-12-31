@@ -312,15 +312,68 @@ uninstall_pkg_from_dir() {
   printf "    %s×%s %-13s %-29s %sdihapus (%s)%s\n" "${C_RED}" "${C_RESET}" "$target_label" "$pkg" "${C_DIM}" "$short_dst" "${C_RESET}"
 }
 
+ensure_path_entry() {
+  local rc_file="$1"
+  local line="$2"
+  if [ -f "$rc_file" ] && grep -qE '\.local/bin|LOCAL/BIN' "$rc_file" 2>/dev/null; then
+    return 1
+  fi
+  printf '\n# Added by Quentrade Quant Skills\n%s\n' "$line" >> "$rc_file"
+  return 0
+}
+
 install_local_updater() {
-  mkdir -p "$(dirname "$LOCAL_BIN_PATH")"
+  local bin_dir
+  bin_dir="$(dirname "$LOCAL_BIN_PATH")"
+  mkdir -p "$bin_dir"
   cat > "$LOCAL_BIN_PATH" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 exec curl -fsSL https://quentrade.com/quant-skill/latest/install | bash -s -- "$@"
 EOF
   chmod +x "$LOCAL_BIN_PATH"
+
+  # Link into any standard writable PATH bin dir so `quentrade-skill` runs directly without path prefix
+  local candidate
+  for candidate in "/usr/local/bin" "/opt/homebrew/bin" "${HOME}/bin" "/data/data/com.termux/files/usr/bin"; do
+    case ":${PATH:-}:" in
+      *":${candidate}:"*)
+        if [ -d "$candidate" ] && [ -w "$candidate" ] && [ "$candidate" != "$bin_dir" ]; then
+          ln -sf "$LOCAL_BIN_PATH" "${candidate}/quentrade-skill" 2>/dev/null || cp "$LOCAL_BIN_PATH" "${candidate}/quentrade-skill"
+          chmod +x "${candidate}/quentrade-skill" 2>/dev/null || true
+        fi
+        ;;
+    esac
+  done
+
+  # Ensure ~/.local/bin is in PATH for future shells (bash, zsh, profile, fish)
+  local updated_rc=0
+  local path_line='export PATH="$HOME/.local/bin:$PATH"'
+  local rc
+  for rc in "${HOME}/.bashrc" "${HOME}/.zshrc" "${HOME}/.profile" "${HOME}/.bash_profile"; do
+    if [ -f "$rc" ]; then
+      if ensure_path_entry "$rc" "$path_line"; then
+        updated_rc=1
+      fi
+    fi
+  done
+  if [ ! -f "${HOME}/.bashrc" ] && [ ! -f "${HOME}/.zshrc" ] && [ ! -f "${HOME}/.profile" ]; then
+    if ensure_path_entry "${HOME}/.bashrc" "$path_line"; then
+      updated_rc=1
+    fi
+  fi
+  if [ -d "${HOME}/.config/fish" ]; then
+    local fish_cfg="${HOME}/.config/fish/config.fish"
+    if [ ! -f "$fish_cfg" ] || ! grep -q '\.local/bin' "$fish_cfg" 2>/dev/null; then
+      printf '\n# Added by Quentrade Quant Skills\nfish_add_path -g "$HOME/.local/bin"\n' >> "$fish_cfg"
+      updated_rc=1
+    fi
+  fi
+  export PATH="${bin_dir}:${PATH:-}"
+  UPDATER_RC_UPDATED="$updated_rc"
 }
+
+UPDATER_RC_UPDATED=0
 
 run_update() {
   ensure_source_bundle
@@ -486,9 +539,13 @@ main() {
     done
     install_local_updater
     printf "\n  %s✓ Instalasi selesai!%s\n" "${C_BRAND}${C_BOLD}" "${C_RESET}"
-    printf "  %sUntuk update skill ke versi terbaru kapan saja:%s\n" "${C_DIM}" "${C_RESET}"
+    printf "  %sUntuk update skill ke versi terbaru kapan saja cukup jalankan:%s\n" "${C_DIM}" "${C_RESET}"
+    printf "    %s›%s %squentrade-skill update%s\n" "${C_BRAND}" "${C_RESET}" "${C_CYAN}" "${C_RESET}"
     printf "    %s›%s %scurl -fsSL https://quentrade.com/quant-skill/latest/install | bash -s -- --update%s\n" "${C_BRAND}" "${C_RESET}" "${C_CYAN}" "${C_RESET}"
-    printf "    %s›%s %s~/.local/bin/quentrade-skill update%s\n\n" "${C_BRAND}" "${C_RESET}" "${C_CYAN}" "${C_RESET}"
+    if [ "${UPDATER_RC_UPDATED:-0}" -eq 1 ]; then
+      printf "  %s(Untuk terminal yang sedang terbuka ini, jalankan sekali: %ssource ~/.bashrc%s atau buka terminal baru)%s\n" "${C_DIM}" "${C_CYAN}" "${C_DIM}" "${C_RESET}"
+    fi
+    printf "\n"
   else
     printf "\n  %sMenghapus skill terpilih...%s\n\n" "${C_BOLD}" "${C_RESET}"
     for pkg in "${selected_pkgs[@]}"; do
