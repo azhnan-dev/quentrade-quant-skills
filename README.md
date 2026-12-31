@@ -1,6 +1,7 @@
 # Quentrade Quant Skills
 
-**English** | [Bahasa Indonesia](./README.id.md)
+[![English](https://img.shields.io/badge/Lang-English-00ff88?style=flat-square&labelColor=0a0a0a)](./README.md)
+[![Bahasa Indonesia](https://img.shields.io/badge/Lang-Bahasa%20Indonesia-1f2937?style=flat-square&labelColor=0a0a0a)](./README.id.md)
 
 [![npm](https://img.shields.io/npm/v/quentrade-quant-rust?style=for-the-badge&logo=npm&label=npm&color=00ff88&labelColor=0a0a0a)](https://www.npmjs.com/package/quentrade-quant-rust)
 [![Release](https://img.shields.io/github/v/release/quentradetrading/quentrade-quant-skills?style=for-the-badge&logo=github&label=release&color=00d4ff&labelColor=0a0a0a)](https://github.com/quentradetrading/quentrade-quant-skills/releases)
@@ -15,7 +16,12 @@
 
 Quantitative-research-grade Agent Skills for crypto trading, fully integrated with the **Quentrade Signal Bot Strategy Builder (`?view=Signal+Bot`)** and **TradingView Webhooks**. These skills enforce a disciplined quantitative workflow across AI coding agents: **Hypothesis -> Data -> Costs -> Risk -> Validation -> Execution**.
 
-[Skill Packages](#skill-packages) • [Installation & Update](#installation--update-rich-interactive-terminal) • [AI Agents & CLI](#installation-paths--cli-flags) • [Prompt Examples](#usage-examples) • [Quentrade Integration](#quentrade-integration) • [Development & Releases](#development--automated-releases)
+[![Skill Packages](https://img.shields.io/badge/Skill_Packages-0a0a0a?style=for-the-badge&logo=codepen&logoColor=00ff88)](#skill-packages)
+[![Install & Update](https://img.shields.io/badge/Install_%26_Update-0a0a0a?style=for-the-badge&logo=gnubash&logoColor=00d4ff)](#installation--update-rich-interactive-terminal)
+[![AI Agents & CLI](https://img.shields.io/badge/AI_Agents_%26_CLI-0a0a0a?style=for-the-badge&logo=terminal&logoColor=00ff88)](#installation-paths--cli-flags)
+[![Prompt Examples](https://img.shields.io/badge/Prompts-0a0a0a?style=for-the-badge&logo=openai&logoColor=00d4ff)](#usage-examples)
+[![Quentrade Integration](https://img.shields.io/badge/Integration-0a0a0a?style=for-the-badge&logo=lightning&logoColor=00ff88)](#quentrade-integration)
+[![Releases](https://img.shields.io/badge/Releases-0a0a0a?style=for-the-badge&logo=githubactions&logoColor=00d4ff)](#development--automated-releases)
 
 ---
 

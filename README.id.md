@@ -1,6 +1,7 @@
 # Quentrade Quant Skills
 
-[English](./README.md) | **Bahasa Indonesia**
+[![English](https://img.shields.io/badge/Lang-English-1f2937?style=flat-square&labelColor=0a0a0a)](./README.md)
+[![Bahasa Indonesia](https://img.shields.io/badge/Lang-Bahasa%20Indonesia-00ff88?style=flat-square&labelColor=0a0a0a)](./README.id.md)
 
 [![npm](https://img.shields.io/npm/v/quentrade-quant-rust?style=for-the-badge&logo=npm&label=npm&color=00ff88&labelColor=0a0a0a)](https://www.npmjs.com/package/quentrade-quant-rust)
 [![Release](https://img.shields.io/github/v/release/quentradetrading/quentrade-quant-skills?style=for-the-badge&logo=github&label=release&color=00d4ff&labelColor=0a0a0a)](https://github.com/quentradetrading/quentrade-quant-skills/releases)
@@ -15,7 +16,12 @@
 
 Agent Skills berstandar riset kuantitatif untuk trading kripto yang terintegrasi penuh dengan **Quentrade Signal Bot Strategy Builder (`?view=Signal+Bot`)** maupun **TradingView Webhook**. Skill ini mengarahkan AI coding agent bekerja disiplin langkah demi langkah: **Hipotesis -> Data -> Biaya -> Risiko -> Validasi -> Eksekusi**.
 
-[Daftar Skill](#daftar-skill) • [Instalasi & Update](#instalasi--update-rich-interactive-terminal) • [AI Agents & CLI](#lokasi-pemasangan--cli-flags) • [Contoh Prompt](#cara-memakai) • [Integrasi Quentrade](#integrasi-quentrade) • [Rilis & Otomasi](#pengembangan--otomatis-rilis)
+[![Daftar Skill](https://img.shields.io/badge/Daftar_Skill-0a0a0a?style=for-the-badge&logo=codepen&logoColor=00ff88)](#daftar-skill)
+[![Instalasi & Update](https://img.shields.io/badge/Instalasi_%26_Update-0a0a0a?style=for-the-badge&logo=gnubash&logoColor=00d4ff)](#instalasi--update-rich-interactive-terminal)
+[![AI Agents & CLI](https://img.shields.io/badge/AI_Agents_%26_CLI-0a0a0a?style=for-the-badge&logo=terminal&logoColor=00ff88)](#lokasi-pemasangan--cli-flags)
+[![Contoh Prompt](https://img.shields.io/badge/Contoh_Prompt-0a0a0a?style=for-the-badge&logo=openai&logoColor=00d4ff)](#cara-memakai)
+[![Integrasi Quentrade](https://img.shields.io/badge/Integrasi-0a0a0a?style=for-the-badge&logo=lightning&logoColor=00ff88)](#integrasi-quentrade)
+[![Rilis & Otomasi](https://img.shields.io/badge/Rilis_%26_Otomasi-0a0a0a?style=for-the-badge&logo=githubactions&logoColor=00d4ff)](#pengembangan--otomatis-rilis)
 
 ---
 
