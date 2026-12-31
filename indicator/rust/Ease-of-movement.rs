@@ -4,7 +4,7 @@
 const LENGTH: i64 = 14;
 const DIVISOR: f64 = 10000.0;
 
-fn eom(shift: i64, length: i64) -> f64 {
+fn eom(shift: i64, length: i64, divisor: f64) -> f64 {
     let mut total = 0.0;
     for k in 0..length {
         let idx_k = shift + k;
@@ -14,7 +14,7 @@ fn eom(shift: i64, length: i64) -> f64 {
         if vk != 0.0 {
             let hl2_now = 0.5 * (hk + lk);
             let hl2_prev = 0.5 * (ctx.high_at(idx_k + 1) + ctx.low_at(idx_k + 1));
-            total += DIVISOR * (hl2_now - hl2_prev) * (hk - lk) / vk;
+            total += divisor * (hl2_now - hl2_prev) * (hk - lk) / vk;
         }
     }
     total / (length as f64)
@@ -25,8 +25,8 @@ fn on_bar(ctx: &mut StrategyCtx) {
         return;
     }
 
-    let eom_now = eom(0, LENGTH);
-    let eom_prev = eom(1, LENGTH);
+    let eom_now = eom(0, LENGTH, DIVISOR);
+    let eom_prev = eom(1, LENGTH, DIVISOR);
 
     if eom_prev <= 0.0 && eom_now > 0.0 {
         if ctx.is_short() > 0.0 {

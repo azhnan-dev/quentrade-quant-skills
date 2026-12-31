@@ -7,7 +7,7 @@ Total 65 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel
 | `24-hour-volume.rs` | Volume & Flow | 24-Hour Volume Surge |
 | `Accumulation-distribution.rs` | Volume & Flow | Accumulation/Distribution Flow |
 | `Advance-decline-line.rs` | Breadth & Regime | Advance-Decline Line |
-| `Advance-decline-ratio-bars.rs` | Breadth & Regime | Advance-Decline Ratio Bars |
+| `Advance-decline-ratio-bars.rs` | Breadth & Regime | Advance-Decline Ratio |
 | `Advance-decline-ratio.rs` | Breadth & Regime | Advance-Decline Ratio |
 | `All-time-high-low.rs` | Level & Breakout | High-Low Channel Breakout |
 | `Arnaud-Legoux-moving-average.rs` | Trend & MA | Arnaud Legoux Moving Average |
@@ -55,13 +55,13 @@ Total 65 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel
 | `Pivot-points-standard.rs` | Level & Breakout | Pivot Points Standard (Classic P/R1/S1 Breakout) |
 | `Rate-of-change.rs` | Momentum & Oscillator | Rate of Change (ROC) Crossover |
 | `Relative-strength-index.rs` | Momentum & Oscillator | Relative Strength Index (RSI Reversal) |
-| `Rolling-period-high-low.rs` | Level & Breakout | Rolling Period High/Low Breakout |
+| `Rolling-period-high-low.rs` | Level & Breakout | Rolling Period High/Low Channel Breakout |
 | `Seasonality.rs` | Session & Seasonality | Cyclical Seasonality Persistence |
 | `Simple-moving-average.rs` | Trend & MA | Simple Moving Average (SMA) Crossover |
 | `Stochastic-RSI.rs` | Momentum & Oscillator | Stochastic RSI Crossover |
 | `Stochastic.rs` | Momentum & Oscillator | Stochastic (%K / %D Oversold-Overbought Cross) |
 | `Supertrend.rs` | Trend & MA | Supertrend Trend Flip |
-| `TrenVolumeProfile.rs` | Volume & Flow | Trend Volume Profile Rolling VWAP |
+| `TrenVolumeProfile.rs` | Volume & Flow | Trend Volume Profile |
 | `Triple-EMA.rs` | Trend & MA | Triple EMA (TEMA) Crossover |
 | `True-strength-index.rs` | Quantitative Signal | True Strength Index (TSI) Signal Cross |
 | `Volatility-cones.rs` | Volatility & Reversion | Volatility Cones Contraction Breakout |

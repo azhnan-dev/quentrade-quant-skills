@@ -12,8 +12,8 @@ fn hl2_sma(shift: i64, length: i64) -> f64 {
     total / (length as f64)
 }
 
-fn ao(shift: i64) -> f64 {
-    hl2_sma(shift, FAST_LEN) - hl2_sma(shift, SLOW_LEN)
+fn ao(shift: i64, fast_len: i64, slow_len: i64) -> f64 {
+    hl2_sma(shift, fast_len) - hl2_sma(shift, slow_len)
 }
 
 fn on_bar(ctx: &mut StrategyCtx) {
@@ -21,8 +21,8 @@ fn on_bar(ctx: &mut StrategyCtx) {
         return;
     }
 
-    let ao_now = ao(0);
-    let ao_prev = ao(1);
+    let ao_now = ao(0, FAST_LEN, SLOW_LEN);
+    let ao_prev = ao(1, FAST_LEN, SLOW_LEN);
 
     if ao_prev <= 0.0 && ao_now > 0.0 {
         if ctx.is_short() > 0.0 {

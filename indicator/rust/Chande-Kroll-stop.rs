@@ -5,10 +5,10 @@ const P_LEN: i64 = 10;
 const X_COEFF: f64 = 1.0;
 const Q_LEN: i64 = 9;
 
-fn calc_stop_short() -> f64 {
-    let mut best = ctx.highest_at(P_LEN, 0) - X_COEFF * ctx.atr_at(P_LEN, 0);
-    for k in 1..Q_LEN {
-        let fhs = ctx.highest_at(P_LEN, k) - X_COEFF * ctx.atr_at(P_LEN, k);
+fn calc_stop_short(p_len: i64, x_coeff: f64, q_len: i64) -> f64 {
+    let mut best = ctx.highest_at(p_len, 0) - x_coeff * ctx.atr_at(p_len, 0);
+    for k in 1..q_len {
+        let fhs = ctx.highest_at(p_len, k) - x_coeff * ctx.atr_at(p_len, k);
         if fhs > best {
             best = fhs;
         }
@@ -16,10 +16,10 @@ fn calc_stop_short() -> f64 {
     best
 }
 
-fn calc_stop_long() -> f64 {
-    let mut best = ctx.lowest_at(P_LEN, 0) + X_COEFF * ctx.atr_at(P_LEN, 0);
-    for k in 1..Q_LEN {
-        let fls = ctx.lowest_at(P_LEN, k) + X_COEFF * ctx.atr_at(P_LEN, k);
+fn calc_stop_long(p_len: i64, x_coeff: f64, q_len: i64) -> f64 {
+    let mut best = ctx.lowest_at(p_len, 0) + x_coeff * ctx.atr_at(p_len, 0);
+    for k in 1..q_len {
+        let fls = ctx.lowest_at(p_len, k) + x_coeff * ctx.atr_at(p_len, k);
         if fls < best {
             best = fls;
         }
@@ -28,8 +28,8 @@ fn calc_stop_long() -> f64 {
 }
 
 fn on_bar(ctx: &mut StrategyCtx) {
-    let stop_short = calc_stop_short();
-    let stop_long = calc_stop_long();
+    let stop_short = calc_stop_short(P_LEN, X_COEFF, Q_LEN);
+    let stop_long = calc_stop_long(P_LEN, X_COEFF, Q_LEN);
     let has_prev = ctx.get("has_prev", 0.0) > 0.0;
     let prev_stop_short = ctx.get("prev_stop_short", stop_short);
     let prev_stop_long = ctx.get("prev_stop_long", stop_long);

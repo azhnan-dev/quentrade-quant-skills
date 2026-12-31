@@ -8,7 +8,7 @@ Strategi di drawer Strategy Builder dijalankan langsung oleh Rust Backtester Que
 const TP_PCT: f64 = 2.5;
 const SL_PCT: f64 = 1.2;
 
-fn rolling_vwap(ctx: &mut StrategyCtx, len: i64, shift: i64) -> f64 {
+fn rolling_vwap(len: i64, shift: i64) -> f64 {
     let mut pv = 0.0;
     let mut vv = 0.0;
     for i in 0..len {
@@ -39,7 +39,7 @@ fn on_bar(ctx: &mut StrategyCtx) {
         return;
     }
 
-    let vwap_now = rolling_vwap(ctx, 14, 0);
+    let vwap_now = rolling_vwap(14, 0);
     let rsi = ctx.rsi(14);
     if ctx.crossover_ema(9, 21) > 0.0 && ctx.close() > vwap_now && rsi < 70.0 {
         if ctx.is_short() > 0.0 {
@@ -61,8 +61,8 @@ fn on_bar(ctx: &mut StrategyCtx) {
 
 Aturan wajib Native Rust DSL:
 
-- Mendukung fungsi top-level `fn on_bar(ctx: &mut StrategyCtx)`, fungsi helper `fn` (menerima skalar atau `&mut StrategyCtx`), `const`, serta `use quentrade::prelude::*;` / `std::f64::*`.
-- Tipe variabel primitif: `f64`, `f32`, `i64`, `i32`, `usize`, `isize`, `bool` (termasuk cast `as f64`, `as usize`).
+- Mendukung fungsi top-level `fn on_bar(ctx: &mut StrategyCtx)`, fungsi helper `fn` (akses `ctx.*` langsung tanpa parameter `ctx`, dan oper `const` yang dibutuhkan sebagai argumen eksplisit), `const`, serta `use quentrade::prelude::*;` / `std::f64::*`.
+- Tipe variabel primitif: `f64`, `f32`, `i64`, `i32`, `usize`, `isize`, `bool` (termasuk cast `as f64`, `as usize`). Setiap `let` wajib langsung diinisialisasi (`let mut x = 0.0;`), dan blok `if` dipakai sebagai statement bukan ekspresi nilai (`let mut x = b; if cond { x = a; }`).
 - Mendukung `for i in 0..n` / `0..=n`, `while`, `break;`, `continue;`, `return [val];`, dan `ctx.set("key", val)` / `ctx.get("key", default)` untuk menyimpan state lintas bar. Dilarang `struct`, `enum`, `impl`, `trait`, `async fn`, `loop {}`, `unsafe`, atau `println!`.
 - Gunakan `.abs()`, `.sqrt()`, `.round()`, `.floor()`, `.ceil()`, `.ln()`, `.exp()`, `.powf()`, `.powi()`, `.max(x)`, `.min(x)`, `.clamp(lo, hi)` pada nilai numerik, serta 55+ indikator `ctx.*` bawaan (daftar lengkap di `references/quentrade-integration.md`).
 - Wajib memanggil `ctx.enter_long()` atau `ctx.enter_short()` minimal sekali. Jika ingin TP/SL tanpa bergantung pada setting toolbar, cek `ctx.pnl_pct()` atau ATR stop sebelum logika entry.

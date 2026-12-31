@@ -22,17 +22,17 @@ fn bb_dev(shift: i64, length: i64, mid: f64, mult: f64) -> f64 {
     (var_acc / (length as f64)).sqrt() * mult
 }
 
-fn bb_trend(shift: i64) -> f64 {
-    let s_mid = bb_mid(shift, SHORT_LEN);
+fn bb_trend(shift: i64, short_len: i64, long_len: i64, mult: f64) -> f64 {
+    let s_mid = bb_mid(shift, short_len);
     if s_mid == 0.0 {
         return 0.0;
     }
-    let s_dev = bb_dev(shift, SHORT_LEN, s_mid, STDDEV_MULT);
+    let s_dev = bb_dev(shift, short_len, s_mid, mult);
     let s_up = s_mid + s_dev;
     let s_lo = s_mid - s_dev;
 
-    let l_mid = bb_mid(shift, LONG_LEN);
-    let l_dev = bb_dev(shift, LONG_LEN, l_mid, STDDEV_MULT);
+    let l_mid = bb_mid(shift, long_len);
+    let l_dev = bb_dev(shift, long_len, l_mid, mult);
     let l_up = l_mid + l_dev;
     let l_lo = l_mid - l_dev;
 
@@ -48,8 +48,8 @@ fn on_bar(ctx: &mut StrategyCtx) {
         return;
     }
 
-    let bbt_now = bb_trend(0);
-    let bbt_prev = bb_trend(1);
+    let bbt_now = bb_trend(0, SHORT_LEN, LONG_LEN, STDDEV_MULT);
+    let bbt_prev = bb_trend(1, SHORT_LEN, LONG_LEN, STDDEV_MULT);
 
     if bbt_prev <= 0.0 && bbt_now > 0.0 {
         if ctx.is_short() > 0.0 {

@@ -1,13 +1,36 @@
 // Quentrade Signal Bot Strategy — Volatility Cones Contraction Breakout (Native Rust DSL)
 // Compatible with Quentrade Signal Bot IDE (?view=Signal+Bot).
 
+const SHORT_WIN: i64 = 10;
+const LONG_WIN: i64 = 60;
+
+fn realized_vol(length: i64) -> f64 {
+    let len_f = length as f64;
+    let mut mean_ret = 0.0;
+    for i in 0..length {
+        let p1 = ctx.close_at(i).max(1e-9);
+        let p0 = ctx.close_at(i + 1).max(1e-9);
+        mean_ret += (p1 / p0).ln();
+    }
+    mean_ret /= len_f;
+
+    let mut var_sum = 0.0;
+    for i in 0..length {
+        let p1 = ctx.close_at(i).max(1e-9);
+        let p0 = ctx.close_at(i + 1).max(1e-9);
+        let r = (p1 / p0).ln() - mean_ret;
+        var_sum += r * r;
+    }
+    (var_sum / len_f).max(0.0).sqrt()
+}
+
 fn on_bar(ctx: &mut StrategyCtx) {
-    if ctx.bar_index() < 62.0 {
+    if ctx.bar_index() < (LONG_WIN + 3) as f64 {
         return;
     }
 
-    let vol_short = ctx.atr(10) / ctx.close().max(1e-9);
-    let vol_long = (ctx.atr(60) / ctx.close().max(1e-9)).max(1e-9);
+    let vol_short = realized_vol(SHORT_WIN);
+    let vol_long = realized_vol(LONG_WIN).max(1e-9);
     let cone_ratio = vol_short / vol_long;
 
     let close = ctx.close();
