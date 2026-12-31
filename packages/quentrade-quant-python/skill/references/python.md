@@ -2,7 +2,7 @@
 
 ## Jalur 1 — Signal Bot Strategy Builder (`?view=Signal+Bot`)
 
-Drawer **Strategy Builder** di `/dashboard?view=Signal+Bot` menyediakan editor real-time Python/Rust (auto-detect dari syntax) dengan toolbar `Exchange`, `Pasar` (`Futures` / `Spot`), `Pair`, `Timeframe` (`5m`–`1d`), `Periode` (`7` hari, `1`/`3`/`6` bulan, `1`/`2`/`5` tahun sesuai plan; fallback `30` hari), `Modal ($)`, `Fee %`, `TP%` (default `0`), `SL%` (default `0`), lalu tombol **Backtest** (`Chart` / `Performance` / `Daftar Transaksi`) dan **Simpan**.
+Drawer **Strategy Builder** di `/dashboard?view=Signal+Bot` menyediakan editor real-time Python/Rust (auto-detect dari syntax) dengan toolbar `Exchange`, `Pasar` (`Futures` / `Spot`), `Pair`, `Timeframe` (`5m`–`1d`), `Periode` (`7` hari, `1`/`3`/`6` bulan, `1`/`2`/`5` tahun sesuai plan; fallback `30` hari), `Modal ($)`, dan `Fee %`, lalu tombol **Backtest** (`Chart` / `Performance` / `Daftar Transaksi`) dan **Simpan** (TP/SL dikelola dinamis di dalam kode strategi, bukan di toolbar).
 
 Gunakan template ini saat pengguna ingin langsung copy-paste, validasi real-time, dan backtest di Strategy Builder Quentrade:
 
@@ -29,7 +29,7 @@ def on_bar(ctx):
     if ctx.bar_index() < 25:
         return
 
-    # Wajib ada exit eksplisit saat TP%/SL% di toolbar dibiarkan 0
+    # Exit, TP, dan SL dikelola dinamis di dalam kode strategi
     if ctx.is_long() and (ctx.pnl_pct() >= TP_PCT or ctx.pnl_pct() <= -SL_PCT):
         ctx.exit_long()
         return

@@ -12,7 +12,7 @@ Membangun strategi Python untuk **Quentrade Signal Bot IDE (`?view=Signal+Bot`)*
 
 1. **Jalankan langsung di Strategy Builder (`?view=Signal+Bot` -> Python/Rust IDE)**:
    - Wajib `def on_bar(ctx):` dan minimal satu entry (`ctx.enter_long()` / `ctx.enter_short()`).
-   - Output kode harus **siap copy-paste utuh** ke panel editor Strategy Builder (auto-detect Python), dengan warm-up selaras terhadap `Periode` (`7d`/`1m`–`5y` via `period_days`) & `Timeframe` (`5m`–`1d`), kondisi exit eksplisit (`ctx.pnl_pct()`, ATR stop, atau invalidasi) saat `TP% = 0` & `SL% = 0` di toolbar, serta tetap aman di pasar `Spot` (`allow_short = false`, selalu sediakan `ctx.exit_long()`).
+   - Output kode harus **siap copy-paste utuh** ke panel editor Strategy Builder (auto-detect Python), dengan warm-up selaras terhadap `Periode` (`7d`/`1m`–`5y` via `period_days`) & `Timeframe` (`5m`–`1d`), kondisi exit/TP/SL dinamis di dalam kode (`ctx.pnl_pct()`, ATR stop, trailing, atau invalidasi), serta tetap aman di pasar `Spot` (`allow_short = false`, selalu sediakan `ctx.exit_long()`).
    - Sandbox Python 3.11 AST mengizinkan modul `math`, `statistics`, `collections`, `dataclasses`, `typing`, `itertools`, `functools`, helper `def`/class, `for`/`while`, dan 55+ indikator `ctx.*` di `references/quentrade-integration.md`.
    - Rujuk contoh siap pakai di `assets/indicators/INDEX.md`, `assets/strategies/INDEX.md`, dan `references/python.md`.
 2. **Riset order book / multi-aset / stat-arb / carry & webhook bot**:

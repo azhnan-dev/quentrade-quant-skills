@@ -4,7 +4,7 @@
 
 Drawer **Strategy Builder** di `/dashboard?view=Signal+Bot` mengevaluasi kode Rust langsung via Rust Backtester Quentrade tanpa `cargo` lokal pengguna. Editor otomatis mendeteksi Rust dari `fn on_bar(...)`, `let ... =`, atau `//`.
 
-Parameter toolbar UI: `Exchange`, `Pasar` (`Futures` → `allow_short: true`; `Spot` → `allow_short: false`), `Pair`, `Timeframe` (`5m`–`1d`), `Periode` (`7` hari, `1`/`3`/`6` bulan, `1`/`2`/`5` tahun sesuai plan; fallback `30` hari), `Modal ($)`, `Fee %`, `TP%` (default `0`), `SL%` (default `0`), lalu tombol **Backtest** (`Chart` / `Performance` / `Daftar Transaksi`) & **Simpan**. Untuk uji validasi yang memadai, gunakan periode `1`–`5` tahun (`365`–`1825` hari) pada `15m`/`1h`/`4h`, dan jaga warm-up tetap ringkas jika memakai `7`–`30` hari.
+Parameter toolbar UI: `Exchange`, `Pasar` (`Futures` → `allow_short: true`; `Spot` → `allow_short: false`), `Pair`, `Timeframe` (`5m`–`1d`), `Periode` (`7` hari, `1`/`3`/`6` bulan, `1`/`2`/`5` tahun sesuai plan; fallback `30` hari), `Modal ($)`, `Fee %`, lalu tombol **Backtest** (`Chart` / `Performance` / `Daftar Transaksi`) & **Simpan** (TP/SL dikelola dinamis di dalam strategi, bukan lewat input statis toolbar). Untuk uji validasi yang memadai, gunakan periode `1`–`5` tahun (`365`–`1825` hari) pada `15m`/`1h`/`4h`, dan jaga warm-up tetap ringkas jika memakai `7`–`30` hari.
 
 ```rust
 const TP_PCT: f64 = 2.5;
@@ -67,7 +67,7 @@ Aturan wajib Native Rust DSL:
 - Tipe variabel primitif: `f64`, `f32`, `i64`, `i32`, `usize`, `isize`, `bool` (termasuk cast `as f64`, `as usize`). Setiap `let` wajib langsung diinisialisasi (`let mut x = 0.0;`), dan blok `if` dipakai sebagai statement bukan ekspresi nilai (`let mut x = b; if cond { x = a; }`).
 - Mendukung `for i in 0..n` / `0..=n`, `while`, `break;`, `continue;`, `return [val];`, dan `ctx.set("key", val)` / `ctx.get("key", default)` untuk menyimpan state lintas bar. Dilarang `struct`, `enum`, `impl`, `trait`, `async fn`, `loop {}`, `unsafe`, atau `println!`.
 - Gunakan `.abs()`, `.sqrt()`, `.round()`, `.floor()`, `.ceil()`, `.ln()`, `.exp()`, `.powf()`, `.powi()`, `.max(x)`, `.min(x)`, `.clamp(lo, hi)` pada nilai numerik, serta 55+ indikator `ctx.*` bawaan (daftar lengkap di `references/quentrade-integration.md`).
-- Wajib memanggil `ctx.enter_long()` atau `ctx.enter_short()` minimal sekali. Jika ingin TP/SL tanpa bergantung pada setting toolbar, cek `ctx.pnl_pct()` atau ATR stop sebelum logika entry.
+- Wajib memanggil `ctx.enter_long()` atau `ctx.enter_short()` minimal sekali serta mengatur exit/TP/SL dinamis di dalam strategi (`ctx.pnl_pct()`, ATR stop, trailing, atau invalidasi sinyal) sebelum logika entry.
 - **Anti Look-Ahead & Anti Over-Filtering**: saat mengelola trailing/breakeven SL di `on_bar`, selalu cek `close <= sl` / `close >= tp` dengan `sl` bar sebelumnya lebih dulu baru perbarui `sl` dari `high()`/`low()` untuk bar berikutnya. Hindari menumpuk >4 syarat `AND` ketat pada bar yang sama agar backtest memiliki jumlah transaksi yang cukup (`>= 100` pada `1`–`5` tahun).
 
 ---

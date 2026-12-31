@@ -9,14 +9,14 @@ Quentrade mendukung dua alur strategi: **Strategy Builder IDE bawaan (`?view=Sig
 Kode Python maupun Rust diuji dan dijalankan per candle oleh sandbox Quentrade melalui endpoint:
 
 - Validasi: `POST /api/v1/bots/signal/strategies/validate`
-- Backtest: `POST /api/v1/bots/signal/strategies/backtest` (parameter UI toolbar: `exchange`, `market_type` (`futures` → `allow_short: true`; `spot` → `allow_short: false`), `pair`, `timeframe` (`5m`, `15m`, `1h`, `4h`, `1d`), `period_days` (`7` hari, `30` hari/1 bulan, `90` hari/3 bulan, `180` hari/6 bulan, `365`/1 tahun, `730`/2 tahun, `1825`/5 tahun — dibatasi plan; default `30` di-clamp ke limit plan, mis. Free `7` hari), `initial_capital` (`1000`), `fee_pct` (`0.04`), `tp_pct` (`0`), `sl_pct` (`0`), `order_size_pct = 95`, `leverage = 1`)
+- Backtest: `POST /api/v1/bots/signal/strategies/backtest` (parameter UI toolbar: `exchange`, `market_type` (`futures` → `allow_short: true`; `spot` → `allow_short: false`), `pair`, `timeframe` (`5m`, `15m`, `1h`, `4h`, `1d`), `period_days` (`7` hari, `30` hari/1 bulan, `90` hari/3 bulan, `180` hari/6 bulan, `365`/1 tahun, `730`/2 tahun, `1825`/5 tahun — dibatasi plan; default `30` di-clamp ke limit plan, mis. Free `7` hari), `initial_capital` (`1000`), `fee_pct` (`0.04`), `tp_pct: 0`, `sl_pct: 0`, `order_size_pct = 95`, `leverage = 1`)
 - Simpan / Daftar: `GET/POST/PUT/DELETE /api/v1/bots/signal/strategies`
 
 Catatan penting saat merancang strategi untuk drawer Strategy Builder (`?view=Signal+Bot`):
 
 - Editor mendeteksi bahasa **Python** vs **Rust** secara otomatis dari isi kode (`def on_bar(ctx):` vs `fn on_bar(ctx: &mut StrategyCtx)` / `let ... =`).
 - Selaraskan warm-up indikator dengan kombinasi `Periode` (`period_days`) dan `Timeframe` pengguna: misalnya `7` hari pada `4h` hanya berisi ~42 candle, sehingga strategi swing ber-warm-up panjang (`>= 50` bar) memerlukan `Timeframe` `15m`/`1h` atau `Periode` `1 tahun`–`5 tahun` (`365`–`1825` hari) agar cukup sampel transaksi untuk evaluasi statistik (`>= 100` trade di `quant-protocol.md`).
-- Karena default toolbar `TP% = 0` dan `SL% = 0`, strategi **wajib** memiliki logika exit/SL/TP atau invalidasi sinyal di dalam `on_bar` kecuali memang sengaja memanfaatkan kolom `TP%`/`SL%` di toolbar.
+- Tidak ada input `TP%`/`SL%` statis di toolbar Strategy Builder (`tp_pct` & `sl_pct` dikirim `0` secara dinamis), sehingga strategi **wajib** memiliki logika exit/SL/TP/trailing atau invalidasi sinyal secara dinamis di dalam `on_bar`.
 - Jika pengguna memilih pasar `Spot` (`allow_short: false`), panggilan `ctx.enter_short()` akan diabaikan oleh backend — rancang kondisi long + exit long yang lengkap, atau nyatakan bila strategi khusus `Futures`.
 
 ### Aturan Sandbox Python (`def on_bar(ctx):`)
@@ -48,9 +48,9 @@ Catatan penting saat merancang strategi untuk drawer Strategy Builder (`?view=Si
 
 ### Aturan Exit, TP/SL & Reversal Posisi
 
-- **Dua jalur Take Profit / Stop Loss**:
-  1. **Toolbar / Payload Engine (`tp_pct`, `sl_pct`)**: Jika `TP% > 0` atau `SL% > 0`, engine memeriksa high/low tiap candle (SL diprioritaskan lebih dulu jika keduanya tersentuh di bar yang sama, dan re-entry pada bar yang sama diblokir).
-  2. **Di Dalam Kode Strategi (`ctx.pnl_pct()` / ATR / Signal Exit)**: Jika `TP%` dan `SL%` disetel `0`, posisi **tidak** akan melakukan TP/SL otomatis — pastikan strategi menulis kondisi exit eksplisit (`ctx.pnl_pct() >= target`, `ctx.pnl_pct() <= -stop`, atau invalidasi indikator via `ctx.exit_long()` / `ctx.exit_short()` + `return;`) jika tidak ingin murni bergantung pada reversal sinyal.
+- **Manajemen Exit & TP/SL Dinamis di Dalam Strategi**:
+  1. **Di Dalam Kode Strategi (`ctx.pnl_pct()` / ATR / Trailing / Signal Exit)**: Di UI Strategy Builder, `tp_pct` dan `sl_pct` dikirim `0` secara dinamis sehingga seluruh exit, take-profit, stop-loss, breakeven, maupun trailing wajib dikelola langsung di dalam kode (`ctx.pnl_pct()`, ATR stop, atau invalidasi indikator via `ctx.exit_long()` / `ctx.exit_short()` + `return;`).
+  2. **API Payload (`tp_pct`, `sl_pct`)**: Jika endpoint `/backtest` dipanggil langsung lewat API dengan `tp_pct > 0` atau `sl_pct > 0`, engine memeriksa high/low tiap candle (SL diprioritaskan lebih dulu jika keduanya tersentuh di bar yang sama, dan re-entry pada bar yang sama diblokir).
 - **Reversal (`exit_long` + `enter_short` atau sebaliknya di bar yang sama)**: Engine menutup posisi lama dengan `reason = "Signal"`, mencatat transaksi lengkap di Daftar Transaksi, dan memunculkan penanda penutupan (`Close Long` / `Close Short`) bersama panah entry baru (`Short` / `Long`) pada chart.
 - **Anti Double-Entry & Resolusi Konflik Bar**: Engine menolak sinyal kontradiktif (`enter_long()` + `enter_short()` bersamaan di satu bar), memprioritaskan `exit_*` jika bertabrakan dengan entry arah yang sama pada satu bar, menduplikasi-bersih timestamp candle, dan memblokir re-entry di bar yang sama setelah intrabar TP/SL terpicu. Untuk menghindari entry berulang setelah TP/SL, gunakan kondisi crossover (`vwap_prev <= sig_prev && vwap_now > sig_now`) alih-alih kondisi level statis.
 - **Anti Look-Ahead pada Trailing/Breakeven SL & Anti Filter-Starvation**:

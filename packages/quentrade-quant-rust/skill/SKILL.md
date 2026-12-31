@@ -12,7 +12,7 @@ Membangun strategi Rust baik untuk **Quentrade Signal Bot IDE (`?view=Signal+Bot
 
 1. **Jalankan langsung di Strategy Builder (`?view=Signal+Bot` -> Python/Rust IDE)**:
    - Wajib `fn on_bar(ctx: &mut StrategyCtx) { ... }` dengan minimal satu `ctx.enter_long()` atau `ctx.enter_short()`.
-   - Output kode harus **siap copy-paste utuh** ke panel editor Strategy Builder (auto-detect Rust), dengan warm-up selaras terhadap `Periode` (`7d`/`1m`–`5y` via `period_days`) & `Timeframe` (`5m`–`1d`), exit eksplisit (`ctx.pnl_pct()`, ATR stop, atau invalidasi) saat `TP% = 0` & `SL% = 0` di toolbar, serta selalu menyediakan `ctx.exit_long()` agar kompatibel di pasar `Spot` (`allow_short = false`).
+   - Output kode harus **siap copy-paste utuh** ke panel editor Strategy Builder (auto-detect Rust), dengan warm-up selaras terhadap `Periode` (`7d`/`1m`–`5y` via `period_days`) & `Timeframe` (`5m`–`1d`), exit/TP/SL dinamis di dalam kode (`ctx.pnl_pct()`, ATR stop, trailing, atau invalidasi), serta selalu menyediakan `ctx.exit_long()` agar kompatibel di pasar `Spot` (`allow_short = false`).
    - Patuhi spesifikasi Native Rust DSL di `references/rust.md` & `references/quentrade-integration.md`: helper `fn` tanpa parameter `ctx` dan wajib mengoper `const` sebagai argumen eksplisit; `let` wajib langsung diinisialisasi; gunakan `if` sebagai statement (`let mut x = b; if cond { x = a; }`), bukan ekspresi nilai; dilarang `struct`, `impl`, `loop {}`, `unsafe`, `println!`.
    - Rujuk contoh siap pakai di `assets/indicators/INDEX.md` dan `assets/strategies/INDEX.md`.
 2. **Bot / Executor Rust eksternal**:
