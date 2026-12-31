@@ -10,6 +10,7 @@ on:
       - 'strategy/**'
       - 'packages/**'
       - 'scripts/**'
+      - 'install.sh'
       - 'test/**'
       - 'package.json'
       - '.github/workflows/publish-npm.yml'

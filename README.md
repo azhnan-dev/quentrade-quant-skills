@@ -47,34 +47,57 @@ Seluruh koleksi contoh terindeks otomatis:
 
 ---
 
-## Instalasi
+## Instalasi & Update (Rich Interactive Terminal)
 
-### Dari npm Registry
+### Cara Tercepat & Selalu Latest (`curl | bash` — Direkomendasikan)
 
-Pasang satu skill sesuai bahasa target:
+```bash
+curl -fsSL https://quentrade.com/quant-skill/latest/install | bash
+```
+
+Installer interaktif akan menampilkan wizard terminal dengan pilihan langkah demi langkah (menggunakan tombol panah `↑`/`↓`, `Space`, atau angka):
+
+1. **Pilih Paket Skill**:
+   - `QUENTRADE QUANT ALL SKILL` *(Pine Script + Rust + Python + Backtesting)*
+   - `QUENTRADE QUANT PINE SKILL` *(TradingView Pine v6 + Webhook)*
+   - `QUENTRADE QUANT RUST SKILL` *(Native Rust DSL + `quant-core`)*
+   - `QUENTRADE QUANT PYTHON SKILL` *(Python AST + `orderflow` + multi-asset)*
+   - `QUENTRADE QUANT BACKTESTING SKILL` *(Walk-Forward + PSR/DSR/Bootstrap)*
+2. **Pilih Target AI Agent** *(multi-select)*:
+   - `Claude Code` (`~/.claude/skills`)
+   - `OpenAI Codex` (`~/.agents/skills`)
+   - `Antigravity` (`~/.gemini/config/skills`)
+   - `Cursor` (`~/.cursor/skills`)
+   - `OpenCode` (`~/.config/opencode/skills`)
+   - `Hermes` (`~/.hermes/skills`)
+   - `Project Lokal` (`./.agents/skills` & `./.claude/skills`)
+
+Untuk **update seluruh skill yang sudah terpasang ke versi terbaru** kapan saja dari terminal:
+
+```bash
+curl -fsSL https://quentrade.com/quant-skill/latest/install | bash -s -- --update
+# atau gunakan launcher yang terpasang otomatis:
+~/.local/bin/quentrade-skill update
+```
+
+### Dari npm Registry (Interactive Wizard / CLI)
+
+`npm install -g` tidak lagi menyebar file ke semua folder agent secara otomatis tanpa izin. Setelah memasang paket, jalankan perintah CLI-nya untuk membuka wizard interaktif:
 
 ```bash
 npm install -g quentrade-quant-rust
-quentrade-quant-rust install
+quentrade-quant-rust            # buka wizard pilih skill (ALL / PINE / RUST / PYTHON) + pilih agent
+quentrade-quant-rust update     # update skill terpasang ke @latest dari npm registry
 ```
 
-Atau pasang keempat skill sekaligus:
+Atau pasang tanpa global install via `npx`:
 
 ```bash
-npm install -g \
-  quentrade-quant-rust \
-  quentrade-quant-python \
-  quentrade-quant-pine-script \
-  quentrade-quant-backtesting
-
-quentrade-quant-rust install
-quentrade-quant-python install
-quentrade-quant-pine-script install
-quentrade-quant-backtesting install
+npx quentrade-quant-rust
 ```
 
 > [!NOTE]
-> Perintah `<nama-skill> install` dijalankan eksplisit agar `npm install -g` bersih tanpa blokir lifecycle script di npm 11/12, dan aman dijalankan ulang setiap selesai update versi.
+> Jika ingin skrip non-interaktif (mis. CI/Docker), gunakan flag eksplisit seperti `install --agent antigravity,claude` atau `curl ... | bash -s -- --skill all --agent codex,antigravity`.
 
 ### Dari GitHub Packages (`@quentradetrading`)
 
@@ -82,6 +105,7 @@ quentrade-quant-backtesting install
 npm install -g \
   @quentradetrading/quentrade-quant-rust \
   --registry=https://npm.pkg.github.com
+quentrade-quant-rust
 ```
 
 ### Dari Source Lokal / Clone GitHub
@@ -89,15 +113,14 @@ npm install -g \
 ```bash
 git clone https://github.com/quentradetrading/quentrade-quant-skills.git
 cd quentrade-quant-skills
-npm install -g ./packages/quentrade-quant-rust
-quentrade-quant-rust install
+bash install.sh --source-dir .
 ```
 
 ---
 
-## Lokasi Pemasangan & CLI
+## Lokasi Pemasangan & CLI Flags
 
-Tanpa flag `--agent`, installer otomatis mendeteksi folder AI agent yang terpasang di mesin kamu. Jika belum ada yang terdeteksi, pemasangan diarahkan ke `claude` dan `codex`.
+Untuk penggunaan non-interaktif atau otomasi:
 
 | AI Agent | Flag `--agent` | Lokasi Folder Global |
 | :--- | :--- | :--- |
@@ -112,6 +135,7 @@ Tanpa flag `--agent`, installer otomatis mendeteksi folder AI agent yang terpasa
 quentrade-quant-rust install --agent antigravity,cursor   # Pasang ke agent tertentu
 quentrade-quant-rust install --agent all                  # Pasang ke semua agent yang didukung
 quentrade-quant-rust install --project                    # Pasang ke .claude/skills & .agents/skills proyek
+quentrade-quant-rust update                               # Update semua skill Quentrade terpasang (@latest)
 quentrade-quant-rust install --dry-run                    # Simulasi tanpa menulis file
 quentrade-quant-rust install --force                      # Timpa folder skill yang sudah ada
 quentrade-quant-rust status                               # Cek status pemasangan & versi
@@ -119,7 +143,7 @@ quentrade-quant-rust uninstall                            # Hapus skill sebelum 
 ```
 
 > [!TIP]
-> Selalu jalankan `<nama-skill> install` ulang setelah melakukan upgrade via `npm update -g`, dan jalankan `uninstall` terlebih dahulu sebelum `npm uninstall -g`.
+> Selalu jalankan `<nama-skill> update` (atau `~/.local/bin/quentrade-skill update`) untuk memperbarui skill terpasang, dan jalankan `uninstall` sebelum `npm uninstall -g`.
 
 ---
 
@@ -180,7 +204,8 @@ Untuk memperbarui daftar exchange, edit [`core/exchanges.json`](./core/exchanges
 ```text
 quentrade-quant-skills/
 ├── .github/workflows/publish-npm.yml  # Auto sync, test, bump version, publish npm + GitHub Packages + Release
-├── core/                              # Sumber bersama (installer, exchanges, protokol, katalog & referensi)
+├── install.sh                         # Rich interactive curl-bash installer & updater (https://quentrade.com/quant-skill/latest/install)
+├── core/                              # Sumber bersama (installer, wizard, exchanges, protokol, katalog & referensi)
 ├── indicator/                         # Koleksi indikator (python/, rust/, pine-script/) yang dibundel ke skill
 ├── strategy/                          # Template strategi multi-indikator + manajemen risiko (python/, rust/, pine-script/)
 ├── packages/                          # 4 paket npm berdiri sendiri (berkas spesifik di packages/<nama>/skill/)

@@ -67,8 +67,8 @@ function createStyler(useColor) {
   return {
     bold: wrap('1'),
     dim: wrap('2'),
-    green: wrap('32'),
-    cyan: wrap('36'),
+    green: wrap('38;2;0;255;136'),
+    cyan: wrap('38;2;0;212;255'),
     yellow: wrap('33'),
     red: wrap('31'),
   };
@@ -91,7 +91,9 @@ function run(argv, env = {}) {
     log(
       `${s.bold(s.cyan(pkg.name))} ${s.dim(`v${pkg.version}`)}\n\n` +
       `Perintah:\n` +
+      `  ${pkg.name}           ${s.dim('Buka wizard interaktif (pilih skill + target agent)')}\n` +
       `  ${pkg.name} install   ${s.dim('[--agent claude,codex,cursor,opencode,antigravity,hermes,all] [--project] [--dry-run] [--force]')}\n` +
+      `  ${pkg.name} update    ${s.dim('Update semua skill Quentrade terpasang ke versi terbaru')}\n` +
       `  ${pkg.name} uninstall ${s.dim('[--agent ...] [--project] [--dry-run]')}\n` +
       `  ${pkg.name} status    ${s.dim('[--project]')}`
     );
@@ -160,4 +162,4 @@ function run(argv, env = {}) {
   return failed ? 2 : 0;
 }
 
-module.exports = { run };
+module.exports = { run, agents, MARKER, pkgDir, pkg };

@@ -10,6 +10,7 @@ const check = process.argv.includes('--check');
 
 const coreFiles = [
   ['core/installer.js', 'lib/installer.js'],
+  ['core/wizard.js', 'lib/wizard.js'],
   ['core/cli.js', 'bin/cli.js'],
   ['core/postinstall.js', 'lib/postinstall.js'],
   ['LICENSE', 'LICENSE'],

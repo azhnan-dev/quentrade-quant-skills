@@ -7,6 +7,8 @@ const path = require('path');
 const root = path.resolve(__dirname, '..', 'packages');
 for (const name of fs.readdirSync(root)) {
   const { run } = require(path.join(root, name, 'lib', 'installer.js'));
+  const wizard = require(path.join(root, name, 'lib', 'wizard.js'));
+  assert.ok(typeof wizard.runWizard === 'function' && typeof wizard.runUpdateFlow === 'function', `${name}: wizard hilang`);
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'qq-'));
   const env = { home, cwd: home, log: () => {} };
   const at = (...p) => path.join(home, ...p, name, 'SKILL.md');
