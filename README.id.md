@@ -40,12 +40,12 @@ flowchart LR
 
 ## Daftar Skill
 
-| Paket | Fokus & Runtime | Kemampuan Utama | Direktori |
-| :--- | :--- | :--- | :--- |
-| `quentrade-quant-rust` | Rust (`fn on_bar(ctx: &mut StrategyCtx)`) | Strategy Builder Native Rust DSL (`for`/`while`, helper `fn`, `55+ ctx.*`, `ctx.pnl_pct()`, `set`/`get`), order flow, risk gate, starter crate `quant-core` | [packages/quentrade-quant-rust](./packages/quentrade-quant-rust) |
-| `quentrade-quant-python` | Python (`def on_bar(ctx):`) | Strategy Builder Python 3.11 AST (`math`/`statistics`/`collections`/`dataclasses`, `55+ ctx.*`), kalkulasi fitur order flow (`orderflow.py`), riset stat-arb/carry/risk guard (`quant_research.py`), parser funding & L2 (`derivatives_feed.py`), klien webhook dry-run | [packages/quentrade-quant-python](./packages/quentrade-quant-python) |
-| `quentrade-quant-pine-script` | Pine Script v6 (`//@version=6`) | Strategi non-repaint (`barstate.isconfirmed`), proxy volume delta, filter HTF (`htf_delta_breakout.pine`), helper alert webhook Quentrade `f_qt_msg` | [packages/quentrade-quant-pine-script](./packages/quentrade-quant-pine-script) |
-| `quentrade-quant-backtesting` | Backtesting & Statistik | Engine konservatif (`engine.py`), TP/SL intrabar cooldown, reversal markers, walk-forward, PSR, Deflated Sharpe, Sortino, Calmar, Quarter-Kelly, bootstrap (`validate.py`) | [packages/quentrade-quant-backtesting](./packages/quentrade-quant-backtesting) |
+| Paket | Runtime | Kemampuan Utama |
+| :--- | :--- | :--- |
+| [**`quentrade-quant-rust`**](./packages/quentrade-quant-rust) | `fn on_bar(ctx)` | Native Rust DSL (`55+ ctx.*`, `pnl_pct`, `set`/`get`), order flow, risk gate, `quant-core` |
+| [**`quentrade-quant-python`**](./packages/quentrade-quant-python) | `def on_bar(ctx)` | Python 3.11 AST (`55+ ctx.*`), `orderflow.py`, `quant_research.py`, `derivatives_feed.py`, klien webhook |
+| [**`quentrade-quant-pine-script`**](./packages/quentrade-quant-pine-script) | `//@version=6` | Strategi non-repaint (`barstate.isconfirmed`), filter HTF & delta proxy, alert webhook `f_qt_msg` |
+| [**`quentrade-quant-backtesting`**](./packages/quentrade-quant-backtesting) | Walk-Forward | Simulator konservatif (`engine.py`), PSR, DSR, Sortino, Calmar, Quarter-Kelly, bootstrap (`validate.py`) |
 
 Seluruh koleksi contoh terindeks otomatis:
 
