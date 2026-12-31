@@ -68,6 +68,7 @@ Aturan wajib Native Rust DSL:
 - Mendukung `for i in 0..n` / `0..=n`, `while`, `break;`, `continue;`, `return [val];`, dan `ctx.set("key", val)` / `ctx.get("key", default)` untuk menyimpan state lintas bar. Dilarang `struct`, `enum`, `impl`, `trait`, `async fn`, `loop {}`, `unsafe`, atau `println!`.
 - Gunakan `.abs()`, `.sqrt()`, `.round()`, `.floor()`, `.ceil()`, `.ln()`, `.exp()`, `.powf()`, `.powi()`, `.max(x)`, `.min(x)`, `.clamp(lo, hi)` pada nilai numerik, serta 55+ indikator `ctx.*` bawaan (daftar lengkap di `references/quentrade-integration.md`).
 - Wajib memanggil `ctx.enter_long()` atau `ctx.enter_short()` minimal sekali. Jika ingin TP/SL tanpa bergantung pada setting toolbar, cek `ctx.pnl_pct()` atau ATR stop sebelum logika entry.
+- **Anti Look-Ahead & Anti Over-Filtering**: saat mengelola trailing/breakeven SL di `on_bar`, selalu cek `close <= sl` / `close >= tp` dengan `sl` bar sebelumnya lebih dulu baru perbarui `sl` dari `high()`/`low()` untuk bar berikutnya. Hindari menumpuk >4 syarat `AND` ketat pada bar yang sama agar backtest memiliki jumlah transaksi yang cukup (`>= 100` pada `1`–`5` tahun).
 
 ---
 

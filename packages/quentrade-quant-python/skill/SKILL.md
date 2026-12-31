@@ -55,6 +55,6 @@ Membangun strategi Python untuk **Quentrade Signal Bot IDE (`?view=Signal+Bot`)*
 
 1. Kartu hipotesis dan cek biaya.
 2. Tentukan jalur: sandbox `def on_bar(ctx):` (`?view=Signal+Bot`) atau pipeline eksternal.
-3. Bangun sinyal tanpa look-ahead bias (bar tertutup / lookback `*_at(offset)`).
+3. Bangun sinyal **non-repainting tanpa look-ahead bias**: hanya lookback kausal `*_at(offset >= 0)`, cek exit memakai `sl` bar sebelumnya terlebih dahulu sebelum menggeser trailing/BE memakai `high()`/`low()` bar berjalan, dan hindari menumpuk 6–8 syarat `AND` ketat pada satu bar yang sama agar sampel trade tetap memadai.
 4. Validasi & backtest (di Signal Bot IDE atau `quentrade-quant-backtesting`).
 5. Sinyal dry-run, lalu uji mikro.

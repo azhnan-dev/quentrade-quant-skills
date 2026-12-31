@@ -31,6 +31,7 @@ Membangun strategi Rust baik untuk **Quentrade Signal Bot IDE (`?view=Signal+Bot
 3. Jangan menjanjikan profit, winrate, atau jumlah trade.
 4. Candle tidak berisi order flow; nyatakan bila memakai proxy candle/volume.
 5. Mode kirim webhook default dry-run; secret dari `QUENTRADE_SECRET`.
+6. **Nol Look-Ahead & Anti Filter-Starvation**: semua `*_at(off)` wajib kausal (`off >= 0`), evaluasi exit SL/TP memakai level bar sebelumnya **sebelum** menggeser BE/trailing dari `high()`/`low()` bar berjalan, dan batasi gerbang entry pada 2–4 syarat ortogonal agar jumlah trade tetap memadai.
 
 ## Referensi (baca saat diperlukan)
 

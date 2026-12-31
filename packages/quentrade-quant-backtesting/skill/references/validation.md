@@ -15,10 +15,13 @@
 * Jika `sr_std_is_assumption` true, DSR hanya perkiraan kasar.
 * Bootstrap mengasumsikan distribusi trade ke depan mirip sampel; rezim baru bisa lebih buruk.
 
-## Jebakan
+## Jebakan & Audit Anti Look-Ahead
 
 * Fill limit saat harga hanya menyentuh level: antrean belum tentu terisi.
 * Intrabar tidak diketahui dari OHLC: anggap stop kena lebih dulu.
+* **Bias urutan SL/Trailing pada bar yang sama**: strategi yang memperketat breakeven/trailing SL memakai `high`/`low` bar berjalan **sebelum** mengecek `close <= sl` pada bar tersebut menciptakan *optimistic intrabar path look-ahead*; wajib evaluasi exit dulu terhadap SL bar sebelumnya, baru perbarui trailing SL untuk bar berikutnya.
+* **Pivot & offset masa depan / normalisasi penuh**: semua pembacaan seri historis wajib kausal (`offset >= 0`, rolling backward), dan konfirmasi pivot wajib memperhitungkan lag kanan `R` bar.
+* **Filter starvation & distorsi warm-up**: jika warm-up panjang (`>= 50`–`60` bar) diuji pada jendela pendek (`7d` `1h` = 168 bar) atau strategi menumpuk 6–8 filter `AND` ketat pada bar yang sama, jumlah trade turun drastis (`< 30`–`100`) sehingga metrik seperti winrate 75% atau Profit Factor > 5 tidak bermakna statistik.
 * Survivorship: hanya menguji koin yang masih hidup.
 * Data book tidak bisa direkonstruksi dari candle.
 * Futures tanpa funding dan likuidasi terlihat lebih baik dari kenyataan. `engine.py` tidak memodelkan keduanya; tambahkan sebelum menyimpulkan.

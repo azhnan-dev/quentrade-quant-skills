@@ -2,8 +2,8 @@
 
 ## Non-repaint
 
-* HTF: `request.security(syminfo.tickerid, htf, expr[1], lookahead = barmerge.lookahead_on)`. Offset `[1]` wajib bila memakai `lookahead_on`.
-* Sinyal dikonfirmasi di `barstate.isconfirmed`. Jangan memakai `calc_on_every_tick = true`.
+* HTF: `request.security(syminfo.tickerid, htf, expr[1], lookahead = barmerge.lookahead_on)`. Offset `[1]` wajib bila memakai `lookahead_on` (dilarang `lookahead_on` pada seri yang belum digeser `[1]`).
+* Pivot & Sinyal: `ta.pivothigh`/`ta.pivotlow` dengan `rightbars = R` baru sah secara kausal pada bar `+R` (`bar_index` saat konfirmasi); dilarang menggambar/mengeksekusi sinyal surut di `offset = -R` tanpa delay konfirmasi. Konfirmasi selalu di `barstate.isconfirmed` dan dilarang memakai `calc_on_every_tick = true`.
 * Jangan memakai `tile.chart` / `tile.table` di dalam `strategy()`, karena objek tile hanya untuk `indicator()`. Gunakan `plot()` dan `hline()` standar.
 
 ## Integrasi Webhook Quentrade (Wajib di setiap `strategy()`)

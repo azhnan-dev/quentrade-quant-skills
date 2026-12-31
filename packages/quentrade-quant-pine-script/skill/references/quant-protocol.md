@@ -44,13 +44,15 @@ Ambang (z-score, imbalance, ADX) adalah parameter yang harus diuji. Jangan menye
 
 Riwayat order book umumnya tidak disediakan endpoint publik. Strategi berbasis book harus merekam datanya sendiri dulu, lalu diuji dari rekaman itu. Jangan pernah mengarang data book historis dari candle.
 
-## 3. Anti look-ahead dan HTF
+## 3. Anti look-ahead, non-repainting, dan disiplin filter
 
-* Keputusan pada waktu t hanya memakai data dengan timestamp <= t.
-* Sinyal dihitung pada bar tertutup; eksekusi paling cepat pada bar berikutnya.
-* Nilai HTF baru boleh dipakai setelah bar HTF tersebut tutup. Gabungkan data berdasarkan `close_time`, bukan `open_time`.
-* Normalisasi (mean, std, percentile) memakai jendela bergulir ke belakang.
+* Keputusan pada waktu t hanya memakai data dengan timestamp <= t (`*_at(offset)` wajib `offset >= 0`, nol slicing masa depan `[i+1]`).
+* Sinyal dihitung pada bar tertutup; eksekusi paling cepat pada close bar atau open bar berikutnya.
+* **Anti intrabar path look-ahead (urutan SL/Trailing/Breakeven)**: saat mengelola SL trailing atau breakeven manual di `on_bar`, **evaluasi exit (`close <= sl` / `low <= sl`) memakai level `sl` bar sebelumnya terlebih dahulu**, baru perbarui `sl` dari `high`/`low` bar berjalan untuk dipakai di bar berikutnya (`bars_in_trade() >= 1`). Menggeser `sl` memakai `high` lalu langsung mengecek `close <= sl` di bar yang sama mengasumsikan urutan harga intrabar yang tidak diketahui OHLCV.
+* Nilai HTF baru boleh dipakai setelah bar HTF tersebut tutup. Gabungkan data berdasarkan `close_time`, bukan `open_time` (Pine v6: `request.security(..., expr[1], barmerge.lookahead_on)` + `barstate.isconfirmed`).
+* Normalisasi (mean, std, percentile) dan pivot wajib memakai jendela bergulir ke belakang (pivot kanan `R` bar hanya konfirmasi setelah `R` bar selesai, tidak melukis ulang masa lalu).
 * Universe koin memakai daftar pada saat itu, termasuk yang sudah delisting.
+* **Disiplin Warm-up & Anti Over-Filtering**: selaraskan `warmup` dengan `Timeframe` & `Periode` uji (`7d` pada `1h` = ~168 bar -> hindari warmup 60+ bar; gunakan `15m`/`5m` untuk `7d` atau `1y`–`5y` untuk `1h`/`4h`). Batasi syarat konjungsi `AND` pada **2–4 kondisi ortogonal** (Regime + Lokasi + Trigger) agar tidak mencekik frekuensi trade hingga sampel tidak valid.
 
 ## 4. Biaya dan ambang edge
 

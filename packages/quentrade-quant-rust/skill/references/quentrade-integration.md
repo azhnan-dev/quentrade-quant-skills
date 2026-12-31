@@ -53,6 +53,9 @@ Catatan penting saat merancang strategi untuk drawer Strategy Builder (`?view=Si
   2. **Di Dalam Kode Strategi (`ctx.pnl_pct()` / ATR / Signal Exit)**: Jika `TP%` dan `SL%` disetel `0`, posisi **tidak** akan melakukan TP/SL otomatis — pastikan strategi menulis kondisi exit eksplisit (`ctx.pnl_pct() >= target`, `ctx.pnl_pct() <= -stop`, atau invalidasi indikator via `ctx.exit_long()` / `ctx.exit_short()` + `return;`) jika tidak ingin murni bergantung pada reversal sinyal.
 - **Reversal (`exit_long` + `enter_short` atau sebaliknya di bar yang sama)**: Engine menutup posisi lama dengan `reason = "Signal"`, mencatat transaksi lengkap di Daftar Transaksi, dan memunculkan penanda penutupan (`Close Long` / `Close Short`) bersama panah entry baru (`Short` / `Long`) pada chart.
 - **Anti Double-Entry & Resolusi Konflik Bar**: Engine menolak sinyal kontradiktif (`enter_long()` + `enter_short()` bersamaan di satu bar), memprioritaskan `exit_*` jika bertabrakan dengan entry arah yang sama pada satu bar, menduplikasi-bersih timestamp candle, dan memblokir re-entry di bar yang sama setelah intrabar TP/SL terpicu. Untuk menghindari entry berulang setelah TP/SL, gunakan kondisi crossover (`vwap_prev <= sig_prev && vwap_now > sig_now`) alih-alih kondisi level statis.
+- **Anti Look-Ahead pada Trailing/Breakeven SL & Anti Filter-Starvation**:
+  - Evaluasi exit (`close <= sl` / `close >= tp`) **sebelum** memperbarui level breakeven/trailing menggunakan `high()`/`low()` bar berjalan agar tidak terjadi bias urutan intrabar pada bar yang sama (`bars_in_trade() >= 1`).
+  - Gunakan **2–4 kondisi ortogonal lintas kategori** alih-alih menumpuk `6–8` kondisi `AND` ketat pada bar yang sama agar sampel transaksi pada periode uji (`1`–`5` tahun) tetap signifikan secara statistik.
 
 ---
 
