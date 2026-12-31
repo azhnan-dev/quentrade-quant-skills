@@ -1,6 +1,6 @@
 {
   "name": "quentrade-quant-python",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "description": "Skill AI: riset quantitative trading kripto dengan Python, order flow, terintegrasi Quentrade",
   "license": "MIT",
   "bin": {
