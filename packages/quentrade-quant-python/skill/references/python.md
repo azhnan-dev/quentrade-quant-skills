@@ -2,7 +2,7 @@
 
 ## Jalur 1 — Signal Bot Strategy Builder (`?view=Signal+Bot`)
 
-Drawer **Strategy Builder** di `/dashboard?view=Signal+Bot` menyediakan editor real-time Python/Rust (auto-detect dari syntax) dengan toolbar `Exchange`, `Pasar` (`Futures` / `Spot`), `Pair`, `Timeframe` (`5m`–`1d`), `Bars` (`300`–`1500`, default `500`), `Modal ($)`, `Fee %`, `TP%` (default `0`), `SL%` (default `0`), lalu tombol **Backtest** (`Chart` / `Performance` / `Daftar Transaksi`) dan **Simpan**.
+Drawer **Strategy Builder** di `/dashboard?view=Signal+Bot` menyediakan editor real-time Python/Rust (auto-detect dari syntax) dengan toolbar `Exchange`, `Pasar` (`Futures` / `Spot`), `Pair`, `Timeframe` (`5m`–`1d`), `Periode` (`7` hari, `1`/`3`/`6` bulan, `1`/`2`/`5` tahun sesuai plan; fallback `30` hari), `Modal ($)`, `Fee %`, `TP%` (default `0`), `SL%` (default `0`), lalu tombol **Backtest** (`Chart` / `Performance` / `Daftar Transaksi`) dan **Simpan**.
 
 Gunakan template ini saat pengguna ingin langsung copy-paste, validasi real-time, dan backtest di Strategy Builder Quentrade:
 
@@ -54,7 +54,7 @@ def on_bar(ctx):
 
 Aturan & kompatibilitas UI Strategy Builder:
 
-- **Warm-up ringkas**: Dengan default `Bars = 500` (minimal `300`), jaga warm-up `<= 120` bar agar hasil backtest punya cukup banyak sampel transaksi.
+- **Sesuaikan warm-up dengan `Periode` & `Timeframe`**: Jumlah bar tergantung `period_days` (`7d`–`5y`) dan `Timeframe`. Gunakan periode **1–5 tahun (`365`–`1825` hari)** pada `15m`/`1h`/`4h` untuk uji statistik yang memadai, dan jaga warm-up `<= 60–120` bar bila pengguna memakai periode pendek (`7d`/`30d`).
 - **Pasar `Spot` vs `Futures`**: Pada `Spot`, `allow_short = false` — pastikan tetap ada kondisi `ctx.exit_long()` (bukan hanya short reversal), dan jangan mengandalkan short untuk menutup long.
 - **Sandbox AST**: Hanya mengizinkan stdlib `math`, `statistics`, `collections`, `dataclasses`, `typing`, `itertools`, `functools`, helper `def`, `@dataclass`, `for`/`while`, serta `ctx.set`/`ctx.get`. Setiap strategi **wajib** memanggil minimal satu `ctx.enter_long()` atau `ctx.enter_short()`. Dilarang modul I/O/jaringan (`os`, `sys`, `pandas`, `requests`), `async def`, `with`, `open()`, `print()`, `eval()`, atau dunder attributes. Cek daftar method `ctx.*` lengkap di `references/quentrade-integration.md`.
 

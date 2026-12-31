@@ -4,7 +4,7 @@
 
 Drawer **Strategy Builder** di `/dashboard?view=Signal+Bot` mengevaluasi kode Rust langsung via Rust Backtester Quentrade tanpa `cargo` lokal pengguna. Editor otomatis mendeteksi Rust dari `fn on_bar(...)`, `let ... =`, atau `//`.
 
-Parameter toolbar UI: `Exchange`, `Pasar` (`Futures` → `allow_short: true`; `Spot` → `allow_short: false`), `Pair`, `Timeframe` (`5m`–`1d`), `Bars` (`300`–`1500`, default `500`), `Modal ($)`, `Fee %`, `TP%` (default `0`), `SL%` (default `0`), lalu tombol **Backtest** (`Chart` / `Performance` / `Daftar Transaksi`) & **Simpan**.
+Parameter toolbar UI: `Exchange`, `Pasar` (`Futures` → `allow_short: true`; `Spot` → `allow_short: false`), `Pair`, `Timeframe` (`5m`–`1d`), `Periode` (`7` hari, `1`/`3`/`6` bulan, `1`/`2`/`5` tahun sesuai plan; fallback `30` hari), `Modal ($)`, `Fee %`, `TP%` (default `0`), `SL%` (default `0`), lalu tombol **Backtest** (`Chart` / `Performance` / `Daftar Transaksi`) & **Simpan**. Untuk uji validasi yang memadai, gunakan periode `1`–`5` tahun (`365`–`1825` hari) pada `15m`/`1h`/`4h`, dan jaga warm-up tetap ringkas jika memakai `7`–`30` hari.
 
 ```rust
 const TP_PCT: f64 = 2.5;

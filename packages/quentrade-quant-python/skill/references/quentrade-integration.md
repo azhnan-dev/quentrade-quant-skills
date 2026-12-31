@@ -9,13 +9,13 @@ Quentrade mendukung dua alur strategi: **Strategy Builder IDE bawaan (`?view=Sig
 Kode Python maupun Rust diuji dan dijalankan per candle oleh sandbox Quentrade melalui endpoint:
 
 - Validasi: `POST /api/v1/bots/signal/strategies/validate`
-- Backtest: `POST /api/v1/bots/signal/strategies/backtest` (parameter UI toolbar: `exchange`, `market_type` (`futures` → `allow_short: true`; `spot` → `allow_short: false`), `pair`, `timeframe` (`5m`, `15m`, `1h`, `4h`, `1d`), `bars_limit` (`300`/`500`/`1000`/`1500`, default `500`), `initial_capital` (`1000`), `fee_pct` (`0.04`), `tp_pct` (`0`), `sl_pct` (`0`), `order_size_pct = 95`, `leverage = 1`)
+- Backtest: `POST /api/v1/bots/signal/strategies/backtest` (parameter UI toolbar: `exchange`, `market_type` (`futures` → `allow_short: true`; `spot` → `allow_short: false`), `pair`, `timeframe` (`5m`, `15m`, `1h`, `4h`, `1d`), `period_days` (`7` hari, `30` hari/1 bulan, `90` hari/3 bulan, `180` hari/6 bulan, `365`/1 tahun, `730`/2 tahun, `1825`/5 tahun — dibatasi plan; default `30` di-clamp ke limit plan, mis. Free `7` hari), `initial_capital` (`1000`), `fee_pct` (`0.04`), `tp_pct` (`0`), `sl_pct` (`0`), `order_size_pct = 95`, `leverage = 1`)
 - Simpan / Daftar: `GET/POST/PUT/DELETE /api/v1/bots/signal/strategies`
 
 Catatan penting saat merancang strategi untuk drawer Strategy Builder (`?view=Signal+Bot`):
 
 - Editor mendeteksi bahasa **Python** vs **Rust** secara otomatis dari isi kode (`def on_bar(ctx):` vs `fn on_bar(ctx: &mut StrategyCtx)` / `let ... =`).
-- Karena default `Bars = 500` (minimum `300`), jaga periode warm-up indikator tetap wajar (`<= 120` bar) agar tetap cukup banyak sinyal/trade muncul di tab `Chart`, `Performance`, dan `Daftar Transaksi`.
+- Selaraskan warm-up indikator dengan kombinasi `Periode` (`period_days`) dan `Timeframe` pengguna: misalnya `7` hari pada `4h` hanya berisi ~42 candle, sehingga strategi swing ber-warm-up panjang (`>= 50` bar) memerlukan `Timeframe` `15m`/`1h` atau `Periode` `1 tahun`–`5 tahun` (`365`–`1825` hari) agar cukup sampel transaksi untuk evaluasi statistik (`>= 100` trade di `quant-protocol.md`).
 - Karena default toolbar `TP% = 0` dan `SL% = 0`, strategi **wajib** memiliki logika exit/SL/TP atau invalidasi sinyal di dalam `on_bar` kecuali memang sengaja memanfaatkan kolom `TP%`/`SL%` di toolbar.
 - Jika pengguna memilih pasar `Spot` (`allow_short: false`), panggilan `ctx.enter_short()` akan diabaikan oleh backend — rancang kondisi long + exit long yang lengkap, atau nyatakan bila strategi khusus `Futures`.
 
