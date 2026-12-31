@@ -4,7 +4,7 @@
 const LENGTH: i64 = 20;
 const MA_LEN: i64 = 14;
 
-fn cci_at(ctx: &mut StrategyCtx, shift: i64, length: i64) -> f64 {
+fn cci_at(shift: i64, length: i64) -> f64 {
     let mut total = 0.0;
     for k in 0..length {
         let idx_k = shift + k;
@@ -30,17 +30,17 @@ fn on_bar(ctx: &mut StrategyCtx) {
         return;
     }
 
-    let cci_now = cci_at(ctx, 0, LENGTH);
+    let cci_now = cci_at(0, LENGTH);
     let mut cci_prev = 0.0;
     let mut ma_sum_now = cci_now;
     for m in 1..MA_LEN {
-        let v = cci_at(ctx, m, LENGTH);
+        let v = cci_at(m, LENGTH);
         if m == 1 {
             cci_prev = v;
         }
         ma_sum_now += v;
     }
-    let cci_tail = cci_at(ctx, MA_LEN, LENGTH);
+    let cci_tail = cci_at(MA_LEN, LENGTH);
     let sig_now = ma_sum_now / (MA_LEN as f64);
     let sig_prev = (ma_sum_now - cci_now + cci_tail) / (MA_LEN as f64);
 

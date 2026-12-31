@@ -19,10 +19,10 @@ Total 65 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel
 | `Average-directional-index.rs` | Quantitative Signal | Average Directional Index |
 | `Average-true-range.rs` | Volatility & Reversion | Average True Range (ATR) Impulse Breakout |
 | `Awesome-oscillator.rs` | Momentum & Oscillator | Awesome Oscillator Zero-Line Crossover |
-| `BBTrend.rs` | Trend & MA | BBTrend Zero-Line Crossover |
 | `Balance-of-power.rs` | Quantitative Signal | Balance of Power |
-| `Bollinger-BandWidth.rs` | Volatility & Reversion | Bollinger BandWidth Squeeze Breakout |
+| `BBTrend.rs` | Trend & MA | BBTrend Zero-Line Crossover |
 | `Bollinger-Bands-%b.rs` | Volatility & Reversion | Bollinger Bands %b |
+| `Bollinger-BandWidth.rs` | Volatility & Reversion | Bollinger BandWidth Squeeze Breakout |
 | `Bollinger-Bars.rs` | Volatility & Reversion | Bollinger Bars + Basis/Band Momentum |
 | `BollingerBands.rs` | Volatility & Reversion | Bollinger Bands Mean-Reversion |
 | `Chaikin-money-flow.rs` | Volume & Flow | Chaikin Money Flow (CMF) Crossover |
@@ -64,8 +64,8 @@ Total 65 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel
 | `TrenVolumeProfile.rs` | Volume & Flow | Trend Volume Profile Rolling VWAP |
 | `Triple-EMA.rs` | Trend & MA | Triple EMA (TEMA) Crossover |
 | `True-strength-index.rs` | Quantitative Signal | True Strength Index (TSI) Signal Cross |
-| `VWAP.rs` | Level & Breakout | VWAP Crossover & Fair Value Anchor |
 | `Volatility-cones.rs` | Volatility & Reversion | Volatility Cones Contraction Breakout |
+| `VWAP.rs` | Level & Breakout | VWAP Crossover & Fair Value Anchor |
 | `Weighted-moving-average.rs` | Trend & MA | Weighted Moving Average (WMA) Crossover |
 | `Williams-%R.rs` | Momentum & Oscillator | Williams %R Reversal |
 | `Woodies-CCI.rs` | Momentum & Oscillator | Woodies CCI (Zero-Line Cross & +100/-100 Hook) |

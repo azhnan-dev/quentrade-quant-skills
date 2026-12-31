@@ -9,7 +9,10 @@ fn on_bar(ctx: &mut StrategyCtx) {
     let l = ctx.low();
     let c = ctx.close();
     let v = ctx.volume();
-    let mfm = if h != l { (2.0 * c - l - h) / (h - l) } else { 0.0 };
+    let mut mfm = 0.0;
+    if h != l {
+        mfm = (2.0 * c - l - h) / (h - l);
+    }
     let ad = ctx.get("ad_cum", 0.0) + mfm * v;
 
     let mut ema_fast = ad;
@@ -29,7 +32,10 @@ fn on_bar(ctx: &mut StrategyCtx) {
     ctx.set("ema_slow", ema_slow);
     ctx.set("prev_osc", osc);
 
-    let max_len = if FAST_LEN > SLOW_LEN { FAST_LEN } else { SLOW_LEN };
+    let mut max_len = SLOW_LEN;
+    if FAST_LEN > SLOW_LEN {
+        max_len = FAST_LEN;
+    }
     if ctx.bar_index() < max_len as f64 {
         return;
     }

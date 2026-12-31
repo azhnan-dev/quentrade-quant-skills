@@ -19,10 +19,10 @@ Total 65 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel
 | `Average-directional-index.pine` | Quantitative Signal | Average directional index |
 | `Average-true-range.pine` | Quantitative Signal | Average true range |
 | `Awesome-oscillator.pine` | Momentum & Oscillator | Awesome oscillator |
-| `BBTrend.pine` | Trend & MA | BBTrend |
 | `Balance-of-power.pine` | Quantitative Signal | Balance of power |
-| `Bollinger-BandWidth.pine` | Volatility & Reversion | Bollinger Band Width |
+| `BBTrend.pine` | Trend & MA | BBTrend |
 | `Bollinger-Bands-%b.pine` | Volatility & Reversion | Bollinger Bands %b |
+| `Bollinger-BandWidth.pine` | Volatility & Reversion | Bollinger Band Width |
 | `Bollinger-Bars.pine` | Volatility & Reversion | Bollinger Bars |
 | `BollingerBands.pine` | Volatility & Reversion | Bollinger Bands |
 | `Chaikin-money-flow.pine` | Volume & Flow | Chaikin money flow |
@@ -64,8 +64,8 @@ Total 65 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel
 | `TrenVolumeProfile.pine` | Volume & Flow | Trend Volume Profile & Reversal |
 | `Triple-EMA.pine` | Trend & MA | Triple EMA |
 | `True-strength-index.pine` | Quantitative Signal | True strength index |
-| `VWAP.pine` | Level & Breakout | VWAP |
 | `Volatility-cones.pine` | Volatility & Reversion | Volatility cones Breakout |
+| `VWAP.pine` | Level & Breakout | VWAP |
 | `Weighted-moving-average.pine` | Trend & MA | Weighted moving average |
 | `Williams-%R.pine` | Momentum & Oscillator | Williams %R |
 | `Woodies-CCI.pine` | Momentum & Oscillator | Woodies CCI |

@@ -3,7 +3,7 @@
 
 const LENGTH: i64 = 14;
 
-fn aroon_osc(ctx: &mut StrategyCtx, shift: i64) -> f64 {
+fn aroon_osc(shift: i64) -> f64 {
     let mut best_h = ctx.high_at(shift);
     let mut best_l = ctx.low_at(shift);
     let mut high_bars = 0.0;
@@ -33,8 +33,8 @@ fn on_bar(ctx: &mut StrategyCtx) {
         return;
     }
 
-    let osc_now = aroon_osc(ctx, 0);
-    let osc_prev = aroon_osc(ctx, 1);
+    let osc_now = aroon_osc(0);
+    let osc_prev = aroon_osc(1);
 
     if osc_prev <= 0.0 && osc_now > 0.0 {
         if ctx.is_short() > 0.0 {

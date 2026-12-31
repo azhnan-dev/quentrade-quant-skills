@@ -21,7 +21,10 @@ fn on_bar(ctx: &mut StrategyCtx) {
     let mut e2_pc = pc;
     let mut e1_abs = abs_pc;
     let mut e2_abs = abs_pc;
-    let mut tsi_val = if e2_abs > 1e-12 { 100.0 * (e2_pc / e2_abs) } else { 0.0 };
+    let mut tsi_val = 0.0;
+    if e2_abs > 1e-12 {
+        tsi_val = 100.0 * (e2_pc / e2_abs);
+    }
     let mut sig_val = tsi_val;
     let mut prev_tsi = tsi_val;
     let mut prev_sig = sig_val;
@@ -33,7 +36,10 @@ fn on_bar(ctx: &mut StrategyCtx) {
         e2_pc = a2 * e1_pc + (1.0 - a2) * ctx.get("e2_pc", 0.0);
         e1_abs = a1 * abs_pc + (1.0 - a1) * ctx.get("e1_abs", 0.0);
         e2_abs = a2 * e1_abs + (1.0 - a2) * ctx.get("e2_abs", 0.0);
-        tsi_val = if e2_abs > 1e-12 { 100.0 * (e2_pc / e2_abs) } else { 0.0 };
+        tsi_val = 0.0;
+        if e2_abs > 1e-12 {
+            tsi_val = 100.0 * (e2_pc / e2_abs);
+        }
         prev_tsi = ctx.get("prev_tsi", tsi_val);
         prev_sig = ctx.get("prev_sig", tsi_val);
         sig_val = a_sig * tsi_val + (1.0 - a_sig) * prev_sig;

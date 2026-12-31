@@ -5,7 +5,7 @@ const PERIOD_K: i64 = 14;
 const SMOOTH_K: i64 = 1;
 const PERIOD_D: i64 = 3;
 
-fn raw_k(ctx: &mut StrategyCtx, shift: i64) -> f64 {
+fn raw_k(shift: i64) -> f64 {
     let mut hi = ctx.high_at(shift);
     let mut lo = ctx.low_at(shift);
     for k in 1..PERIOD_K {
@@ -25,18 +25,18 @@ fn raw_k(ctx: &mut StrategyCtx, shift: i64) -> f64 {
     100.0 * (ctx.close_at(shift) - lo) / span
 }
 
-fn stoch_k(ctx: &mut StrategyCtx, shift: i64) -> f64 {
+fn stoch_k(shift: i64) -> f64 {
     let mut total = 0.0;
     for k in 0..SMOOTH_K {
-        total += raw_k(ctx, shift + k);
+        total += raw_k(shift + k);
     }
     total / (SMOOTH_K as f64)
 }
 
-fn stoch_d(ctx: &mut StrategyCtx, shift: i64, k_now: f64) -> f64 {
+fn stoch_d(shift: i64, k_now: f64) -> f64 {
     let mut d_sum = k_now;
     for m in 1..PERIOD_D {
-        d_sum += stoch_k(ctx, shift + m);
+        d_sum += stoch_k(shift + m);
     }
     d_sum / (PERIOD_D as f64)
 }
@@ -46,10 +46,10 @@ fn on_bar(ctx: &mut StrategyCtx) {
         return;
     }
 
-    let k_now = stoch_k(ctx, 0);
-    let d_now = stoch_d(ctx, 0, k_now);
-    let k_prev = stoch_k(ctx, 1);
-    let d_prev = stoch_d(ctx, 1, k_prev);
+    let k_now = stoch_k(0);
+    let d_now = stoch_d(0, k_now);
+    let k_prev = stoch_k(1);
+    let d_prev = stoch_d(1, k_prev);
 
     let cross_up = k_prev <= d_prev && k_now > d_now;
     let cross_dn = k_prev >= d_prev && k_now < d_now;

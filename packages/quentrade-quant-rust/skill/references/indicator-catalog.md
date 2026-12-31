@@ -31,8 +31,8 @@ Dokumen ini dibuat otomatis oleh `scripts/sync.js` dari `indicator/{python,rust,
 | Average directional index | Trend & MA | Average Directional Index (ADX + DI Crossover) | `Average-directional-index.py`, `Average-directional-index.rs`, `Average-directional-index.pine` |
 | Average true range | Volatility & Reversion | Average True Range (ATR) Impulse Breakout | `Average-true-range.py`, `Average-true-range.rs`, `Average-true-range.pine` |
 | Awesome oscillator | Momentum & Oscillator | Awesome Oscillator Zero-Line Crossover | `Awesome-oscillator.py`, `Awesome-oscillator.rs`, `Awesome-oscillator.pine` |
-| BBTrend | Trend & MA | BBTrend Zero-Line Crossover | `BBTrend.py`, `BBTrend.rs`, `BBTrend.pine` |
 | Balance of power | Trend & MA | Balance of Power (BOP SMA Crossover) | `Balance-of-power.py`, `Balance-of-power.rs`, `Balance-of-power.pine` |
+| BBTrend | Trend & MA | BBTrend Zero-Line Crossover | `BBTrend.py`, `BBTrend.rs`, `BBTrend.pine` |
 | Bollinger Band Width | Volatility & Reversion | Bollinger BandWidth Squeeze Breakout | `Bollinger-BandWidth.py`, `Bollinger-BandWidth.rs`, `Bollinger-BandWidth.pine` |
 | Bollinger Bands | Volatility & Reversion | Bollinger Bands Mean-Reversion | `BollingerBands.py`, `BollingerBands.rs`, `BollingerBands.pine` |
 | Bollinger Bands %b | Volatility & Reversion | Bollinger Bands %b Reversion & Breakout | `Bollinger-Bands-%b.py`, `Bollinger-Bands-%b.rs`, `Bollinger-Bands-%b.pine` |
@@ -76,8 +76,8 @@ Dokumen ini dibuat otomatis oleh `scripts/sync.js` dari `indicator/{python,rust,
 | Tren Volume Profile | Volume & Flow | Trend Volume Profile (Rolling VWAP & Signal) | `TrenVolumeProfile.py`, `TrenVolumeProfile.rs`, `TrenVolumeProfile.pine` |
 | Triple EMA | Trend & MA | Triple EMA (TEMA) Crossover | `Triple-EMA.py`, `Triple-EMA.rs`, `Triple-EMA.pine` |
 | True strength index | Quantitative Signal | True Strength Index (TSI) Signal Cross | `True-strength-index.py`, `True-strength-index.rs`, `True-strength-index.pine` |
-| VWAP | Level & Breakout | VWAP Crossover & Fair Value Anchor | `VWAP.py`, `VWAP.rs`, `VWAP.pine` |
 | Volatility cones | Volatility & Reversion | Volatility Cones Contraction Breakout | `Volatility-cones.py`, `Volatility-cones.rs`, `Volatility-cones.pine` |
+| VWAP | Level & Breakout | VWAP Crossover & Fair Value Anchor | `VWAP.py`, `VWAP.rs`, `VWAP.pine` |
 | Weighted moving average | Trend & MA | Weighted Moving Average (WMA) Crossover | `Weighted-moving-average.py`, `Weighted-moving-average.rs`, `Weighted-moving-average.pine` |
 | Williams %R | Momentum & Oscillator | Williams %R Reversal | `Williams-%R.py`, `Williams-%R.rs`, `Williams-%R.pine` |
 | Woodies CCI | Momentum & Oscillator | Woodies CCI (Zero-Line Cross & +100/-100 Hook) | `Woodies-CCI.py`, `Woodies-CCI.rs`, `Woodies-CCI.pine` |

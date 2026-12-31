@@ -13,7 +13,7 @@ const MFI_BEAR: f64 = 48.0;
 const ATR_LEN: i64 = 14;
 const SL_MULT: f64 = 2.5;
 
-fn donch_avg_at(ctx: &mut StrategyCtx, length: i64, shift: i64) -> f64 {
+fn donch_avg_at(length: i64, shift: i64) -> f64 {
     (ctx.highest_at(length, shift) + ctx.lowest_at(length, shift)) * 0.5
 }
 
@@ -22,8 +22,8 @@ fn on_bar(ctx: &mut StrategyCtx) {
         return;
     }
 
-    let span_a = (donch_avg_at(ctx, TENKAN_LEN, KUMO_OFFSET) + donch_avg_at(ctx, KIJUN_LEN, KUMO_OFFSET)) * 0.5;
-    let span_b = donch_avg_at(ctx, SENKOU_LEN, KUMO_OFFSET);
+    let span_a = (donch_avg_at(TENKAN_LEN, KUMO_OFFSET) + donch_avg_at(KIJUN_LEN, KUMO_OFFSET)) * 0.5;
+    let span_b = donch_avg_at(SENKOU_LEN, KUMO_OFFSET);
     let cloud_top = span_a.max(span_b);
     let cloud_bot = span_a.min(span_b);
 

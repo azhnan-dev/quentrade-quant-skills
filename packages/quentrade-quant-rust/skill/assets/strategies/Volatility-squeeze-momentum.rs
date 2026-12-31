@@ -25,7 +25,11 @@ fn on_bar(ctx: &mut StrategyCtx) {
     let sqz_now = bb_u < kc_u && bb_l > kc_l;
     let prev_sqz = ctx.get("prev_sqz", 0.0) > 0.5;
     let prev_hist = ctx.get("prev_hist", hist);
-    ctx.set("prev_sqz", if sqz_now { 1.0 } else { 0.0 });
+    let mut set_flag_1 = 0.0;
+    if sqz_now {
+        set_flag_1 = 1.0;
+    }
+    ctx.set("prev_sqz", set_flag_1);
     ctx.set("prev_hist", hist);
 
     let warmup = EMA_BIAS_LEN.max(MACD_SLOW + MACD_SIG) + 2;

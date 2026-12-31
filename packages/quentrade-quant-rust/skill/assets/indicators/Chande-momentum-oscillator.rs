@@ -3,7 +3,7 @@
 
 const LENGTH: i64 = 9;
 
-fn cmo(ctx: &mut StrategyCtx, shift: i64, length: i64) -> f64 {
+fn cmo(shift: i64, length: i64) -> f64 {
     let mut sm1 = 0.0;
     let mut sm2 = 0.0;
     for k in 0..length {
@@ -26,8 +26,8 @@ fn on_bar(ctx: &mut StrategyCtx) {
         return;
     }
 
-    let cmo_now = cmo(ctx, 0, LENGTH);
-    let cmo_prev = cmo(ctx, 1, LENGTH);
+    let cmo_now = cmo(0, LENGTH);
+    let cmo_prev = cmo(1, LENGTH);
 
     if cmo_prev <= 0.0 && cmo_now > 0.0 {
         if ctx.is_short() > 0.0 {

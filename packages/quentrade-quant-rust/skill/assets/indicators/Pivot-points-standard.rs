@@ -46,10 +46,18 @@ fn on_bar(ctx: &mut StrategyCtx) {
     ctx.set("pp", pp);
     ctx.set("r1", r1);
     ctx.set("s1", s1);
-    ctx.set("piv_ready", if piv_ready { 1.0 } else { 0.0 });
+    let mut set_flag_1 = 0.0;
+    if piv_ready {
+        set_flag_1 = 1.0;
+    }
+    ctx.set("piv_ready", set_flag_1);
 
     let has_prev_piv = ctx.get("has_prev_piv", 0.0) > 0.0;
-    ctx.set("has_prev_piv", if piv_ready { 1.0 } else { 0.0 });
+    let mut set_flag_2 = 0.0;
+    if piv_ready {
+        set_flag_2 = 1.0;
+    }
+    ctx.set("has_prev_piv", set_flag_2);
     if !piv_ready || !has_prev_piv {
         return;
     }

@@ -4,7 +4,7 @@
 const BB_LEN: i64 = 20;
 const BB_MULT: f64 = 2.0;
 
-fn bb_mid(ctx: &mut StrategyCtx, shift: i64, length: i64) -> f64 {
+fn bb_mid(shift: i64, length: i64) -> f64 {
     let mut total = 0.0;
     for k in 0..length {
         total += ctx.close_at(shift + k);
@@ -12,7 +12,7 @@ fn bb_mid(ctx: &mut StrategyCtx, shift: i64, length: i64) -> f64 {
     total / (length as f64)
 }
 
-fn bb_dev(ctx: &mut StrategyCtx, shift: i64, length: i64, mid: f64, mult: f64) -> f64 {
+fn bb_dev(shift: i64, length: i64, mid: f64, mult: f64) -> f64 {
     let mut var_acc = 0.0;
     for k in 0..length {
         let d = ctx.close_at(shift + k) - mid;
@@ -26,13 +26,13 @@ fn on_bar(ctx: &mut StrategyCtx) {
         return;
     }
 
-    let basis = bb_mid(ctx, 0, BB_LEN);
-    let dev = bb_dev(ctx, 0, BB_LEN, basis, BB_MULT);
+    let basis = bb_mid(0, BB_LEN);
+    let dev = bb_dev(0, BB_LEN, basis, BB_MULT);
     let upper = basis + dev;
     let lower = basis - dev;
 
-    let prev_basis = bb_mid(ctx, 1, BB_LEN);
-    let prev_dev = bb_dev(ctx, 1, BB_LEN, prev_basis, BB_MULT);
+    let prev_basis = bb_mid(1, BB_LEN);
+    let prev_dev = bb_dev(1, BB_LEN, prev_basis, BB_MULT);
     let prev_upper = prev_basis + prev_dev;
     let prev_lower = prev_basis - prev_dev;
 

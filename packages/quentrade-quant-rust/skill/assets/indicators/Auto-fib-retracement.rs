@@ -8,7 +8,7 @@ const ENTRY_RATIO: f64 = 0.5;
 const SL_RATIO: f64 = 0.786;
 const TP_RATIO: f64 = 0.0;
 
-fn is_pivot_high(ctx: &mut StrategyCtx, half_len: i64, full_len: i64) -> bool {
+fn is_pivot_high(half_len: i64, full_len: i64) -> bool {
     let cand = ctx.high_at(half_len);
     let mut found = true;
     for i in 0..=full_len {
@@ -20,7 +20,7 @@ fn is_pivot_high(ctx: &mut StrategyCtx, half_len: i64, full_len: i64) -> bool {
     found
 }
 
-fn is_pivot_low(ctx: &mut StrategyCtx, half_len: i64, full_len: i64) -> bool {
+fn is_pivot_low(half_len: i64, full_len: i64) -> bool {
     let cand = ctx.low_at(half_len);
     let mut found = true;
     for i in 0..=full_len {
@@ -50,8 +50,8 @@ fn on_bar(ctx: &mut StrategyCtx) {
 
     let cand_h = ctx.high_at(HALF_DEPTH);
     let cand_l = ctx.low_at(HALF_DEPTH);
-    let has_h = is_pivot_high(ctx, HALF_DEPTH, DEPTH);
-    let has_l = is_pivot_low(ctx, HALF_DEPTH, DEPTH);
+    let has_h = is_pivot_high(HALF_DEPTH, DEPTH);
+    let has_l = is_pivot_low(HALF_DEPTH, DEPTH);
     let dev_req = (atr10 / c) * DEVIATION;
 
     if zz_dir == 0.0 {
@@ -94,7 +94,11 @@ fn on_bar(ctx: &mut StrategyCtx) {
     }
 
     let fib_start = p_end;
-    let fib_height = if p_end > p_start { -1.0 } else { 1.0 } * (p_start - p_end).abs();
+    let mut fib_dir = 1.0;
+    if p_end > p_start {
+        fib_dir = -1.0;
+    }
+    let fib_height = fib_dir * (p_start - p_end).abs();
     if fib_height.abs() <= 0.0 {
         return;
     }

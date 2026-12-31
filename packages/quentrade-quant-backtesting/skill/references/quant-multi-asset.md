@@ -12,6 +12,7 @@ z_t      = (spread_t - mean(spread_{t-w..t-1})) / std(spread_{t-w..t-1})
 ```
 
 Aturan wajib (`scripts/quant_research.py`):
+
 * Estimasi `beta_t` dan `alpha_t` dengan jendela OLS bergulir ke belakang (`hedge_ratio_ols`), bukan regresi seluruh sampel.
 * Cek kecepatan mean-reversion via Ornstein-Uhlenbeck half-life (`half_life_ou(spread)`): tolak pair jika `half_life` negatif, `None`, atau jauh melebihi horizon tahan (misal `> 3 * target_hold_bars`).
 * Eksekusi dua kaki (`entry_long` pair A + `entry_short` pair B) memikul **legging risk** dan **slippage 2x**; perhitungkan `biaya_bolak_balik_bps` untuk 4 eksekusi (2 masuk + 2 keluar).
@@ -43,6 +44,7 @@ w_i     = min(max_weight, raw_w_i / sum(raw_w) * min(1.0, target_vol / portfolio
 ## 4. Risk Guard & Kill Switch Eksekusi Live
 
 Setiap bot/runner eksternal **wajib** membungkus pengiriman sinyal dengan `RiskGuard` (`scripts/quant_research.py`):
+
 * Batasi **max daily loss**, **max drawdown**, dan **max open positions** serentak.
 * **Stale data kill switch**: tolak entry baru bila selisih `now_ts - last_bar_ts > stale_data_sec` atau feed WebSocket/REST terputus.
 * **Idempotensi order**: selalu pakai `signal_id` deterministik per bar tutup (`f"{pair}:{action}:{bar_close_ts}"`) agar retry tidak pernah menggandakan posisi.

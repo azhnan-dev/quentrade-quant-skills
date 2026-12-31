@@ -19,10 +19,10 @@ Total 65 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel
 | `Average-directional-index.py` | Trend & MA | Average Directional Index (ADX + DI Crossover) |
 | `Average-true-range.py` | Volatility & Reversion | Average True Range (ATR) Impulse Breakout |
 | `Awesome-oscillator.py` | Momentum & Oscillator | Awesome Oscillator Zero-Line Crossover |
-| `BBTrend.py` | Trend & MA | BBTrend Zero-Line Crossover |
 | `Balance-of-power.py` | Trend & MA | Balance of Power (BOP SMA Crossover) |
-| `Bollinger-BandWidth.py` | Volatility & Reversion | Bollinger BandWidth Squeeze Breakout |
+| `BBTrend.py` | Trend & MA | BBTrend Zero-Line Crossover |
 | `Bollinger-Bands-%b.py` | Volatility & Reversion | Bollinger Bands %b Reversion & Breakout |
+| `Bollinger-BandWidth.py` | Volatility & Reversion | Bollinger BandWidth Squeeze Breakout |
 | `Bollinger-Bars.py` | Volatility & Reversion | Bollinger Bars + Basis/Band Momentum |
 | `BollingerBands.py` | Volatility & Reversion | Bollinger Bands Mean-Reversion |
 | `Chaikin-money-flow.py` | Volume & Flow | Chaikin Money Flow (CMF) Crossover |
@@ -64,8 +64,8 @@ Total 65 file indikator siap pakai di direktori `assets/indicators/`. Baca tabel
 | `TrenVolumeProfile.py` | Volume & Flow | Trend Volume Profile (Rolling VWAP & Signal) |
 | `Triple-EMA.py` | Trend & MA | Triple EMA (TEMA) Crossover |
 | `True-strength-index.py` | Quantitative Signal | True Strength Index (TSI) Signal Cross |
-| `VWAP.py` | Level & Breakout | VWAP Crossover & Fair Value Anchor |
 | `Volatility-cones.py` | Volatility & Reversion | Volatility Cones Contraction Breakout |
+| `VWAP.py` | Level & Breakout | VWAP Crossover & Fair Value Anchor |
 | `Weighted-moving-average.py` | Trend & MA | Weighted Moving Average (WMA) Crossover |
 | `Williams-%R.py` | Momentum & Oscillator | Williams %R Reversal |
 | `Woodies-CCI.py` | Momentum & Oscillator | Woodies CCI (Zero-Line Cross & +100/-100 Hook) |

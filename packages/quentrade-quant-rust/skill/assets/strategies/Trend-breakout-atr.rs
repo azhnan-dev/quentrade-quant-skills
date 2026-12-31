@@ -10,7 +10,7 @@ const ATR_LEN: i64 = 14;
 const TRAIL_MULT: f64 = 2.0;
 const TP_R: f64 = 3.5;
 
-fn cmf(ctx: &mut StrategyCtx, length: i64) -> f64 {
+fn cmf(length: i64) -> f64 {
     let mut ad_sum = 0.0;
     let mut vol_sum = 0.0;
     for k in 0..length {
@@ -39,7 +39,7 @@ fn on_bar(ctx: &mut StrategyCtx) {
     let mdi = ctx.minus_di(ADX_LEN);
     let donch_hi = ctx.highest_at(DONCH_LEN, 1);
     let donch_lo = ctx.lowest_at(DONCH_LEN, 1);
-    let cmf_val = cmf(ctx, CMF_LEN);
+    let cmf_val = cmf(CMF_LEN);
     let atr_val = ctx.atr(ATR_LEN);
     let c = ctx.close();
 

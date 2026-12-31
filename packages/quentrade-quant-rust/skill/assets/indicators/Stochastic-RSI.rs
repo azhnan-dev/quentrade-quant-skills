@@ -6,7 +6,7 @@ const STOCH_LEN: i64 = 14;
 const SMOOTH_K: i64 = 3;
 const SMOOTH_D: i64 = 3;
 
-fn stoch_rsi_raw(ctx: &mut StrategyCtx, shift: i64) -> f64 {
+fn stoch_rsi_raw(shift: i64) -> f64 {
     let cur = ctx.rsi_at(RSI_LEN, shift);
     let mut hi = cur;
     let mut lo = cur;
@@ -26,10 +26,10 @@ fn stoch_rsi_raw(ctx: &mut StrategyCtx, shift: i64) -> f64 {
     100.0 * (cur - lo) / span
 }
 
-fn stoch_k(ctx: &mut StrategyCtx, shift: i64) -> f64 {
+fn stoch_k(shift: i64) -> f64 {
     let mut total = 0.0;
     for j in 0..SMOOTH_K {
-        total += stoch_rsi_raw(ctx, shift + j);
+        total += stoch_rsi_raw(shift + j);
     }
     total / (SMOOTH_K as f64)
 }
@@ -39,10 +39,10 @@ fn on_bar(ctx: &mut StrategyCtx) {
         return;
     }
 
-    let k_now = stoch_k(ctx, 0);
-    let k_1 = stoch_k(ctx, 1);
-    let k_2 = stoch_k(ctx, 2);
-    let k_3 = stoch_k(ctx, 3);
+    let k_now = stoch_k(0);
+    let k_1 = stoch_k(1);
+    let k_2 = stoch_k(2);
+    let k_3 = stoch_k(3);
 
     let d_now = (k_now + k_1 + k_2) / (SMOOTH_D as f64);
     let d_prev = (k_1 + k_2 + k_3) / (SMOOTH_D as f64);

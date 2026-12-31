@@ -3,7 +3,7 @@
 
 const SMA_LEN: i64 = 14;
 
-fn bop_sma(ctx: &mut StrategyCtx, shift: i64, length: i64) -> f64 {
+fn bop_sma(shift: i64, length: i64) -> f64 {
     let mut total = 0.0;
     for k in 0..length {
         let h = ctx.high_at(shift + k);
@@ -21,8 +21,8 @@ fn on_bar(ctx: &mut StrategyCtx) {
         return;
     }
 
-    let bop_now = bop_sma(ctx, 0, SMA_LEN);
-    let bop_prev = bop_sma(ctx, 1, SMA_LEN);
+    let bop_now = bop_sma(0, SMA_LEN);
+    let bop_prev = bop_sma(1, SMA_LEN);
 
     if bop_prev <= 0.0 && bop_now > 0.0 {
         if ctx.is_short() > 0.0 {

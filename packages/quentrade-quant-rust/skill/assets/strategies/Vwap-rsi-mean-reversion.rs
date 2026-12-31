@@ -12,7 +12,7 @@ const ATR_LEN: i64 = 14;
 const SL_MULT: f64 = 2.0;
 const MAX_BARS: f64 = 12.0;
 
-fn chop(ctx: &mut StrategyCtx, length: i64) -> f64 {
+fn chop(length: i64) -> f64 {
     let mut tr_sum = 0.0;
     let mut hi = ctx.high();
     let mut lo = ctx.low();
@@ -42,7 +42,7 @@ fn on_bar(ctx: &mut StrategyCtx) {
         return;
     }
 
-    let chop_val = chop(ctx, CHOP_LEN);
+    let chop_val = chop(CHOP_LEN);
     let vw = ctx.vwap(VWAP_LEN);
     let sd = ctx.stdev(VWAP_LEN);
     let upper_b = vw + BAND_MULT * sd;

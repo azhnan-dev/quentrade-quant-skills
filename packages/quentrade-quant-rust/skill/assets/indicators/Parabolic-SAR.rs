@@ -26,8 +26,14 @@ fn on_bar(ctx: &mut StrategyCtx) {
     let mut sar_next = sar + af * (ep - sar);
     let h1 = ctx.high_at(1);
     let l1 = ctx.low_at(1);
-    let h2 = if idx >= 2.0 { ctx.high_at(2) } else { h1 };
-    let l2 = if idx >= 2.0 { ctx.low_at(2) } else { l1 };
+    let mut h2 = h1;
+    if idx >= 2.0 {
+        h2 = ctx.high_at(2);
+    }
+    let mut l2 = l1;
+    if idx >= 2.0 {
+        l2 = ctx.low_at(2);
+    }
 
     let mut flipped_up = false;
     let mut flipped_dn = false;
@@ -58,7 +64,11 @@ fn on_bar(ctx: &mut StrategyCtx) {
         }
     }
 
-    ctx.set("is_up", if is_up { 1.0 } else { 0.0 });
+    let mut set_flag_1 = 0.0;
+    if is_up {
+        set_flag_1 = 1.0;
+    }
+    ctx.set("is_up", set_flag_1);
     ctx.set("sar", sar_next);
     ctx.set("ep", ep);
     ctx.set("af", af);
