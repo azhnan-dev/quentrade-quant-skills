@@ -69,3 +69,17 @@ collector -> penyimpanan (parquet/DB) -> fitur -> label/sinyal -> backtest -> va
 - Resample dengan `label` dan `closed` yang jelas; `merge_asof(direction="backward")` memakai `close_time` untuk HTF.
 - Rolling statistik wajib `x.shift(1).rolling(n)` agar tidak look-ahead.
 - Jalankan `scripts/quentrade_client.py` dalam mode dry-run (`QUENTRADE_LIVE=1` hanya saat live eksplisit).
+
+### Dry-run strategi dengan batas risiko
+
+`scripts/risk_runner.py` menjalankan strategi `on_bar(ctx)` apa adanya, menyaring setiap entry lewat `RiskGuard`, lalu membuat payload lewat `QuentradeClient` dalam mode dry-run. Tidak butuh kredensial atau jaringan, dan `QUENTRADE_LIVE` diabaikan.
+
+```bash
+python3 scripts/risk_runner.py --strategy all --demo
+python3 scripts/risk_runner.py --strategy Trend-breakout-atr --csv btc_15m.csv --pair BTC/USDT --verbose
+```
+
+- CSV berisi `time` (waktu buka candle, epoch UTC), `open`, `high`, `low`, `close`, `volume`. `--demo` memakai candle sintetis: hanya mengecek alur, bukan bukti performa.
+- Rugi harian (default 3%) mengunci entry baru sampai hari UTC berikutnya, walau ekuitas pulih. Drawdown (default 12%) mengunci sampai guard dibuat ulang. Exit tidak pernah ditahan, dan posisi terbuka **tidak** ditutup paksa.
+- Ekuitas dinilai saat bar tutup, jadi rugi bisa melewati batas sebelum terdeteksi. Pasang SL pengaman di dashboard untuk akun nyata.
+- Status guard dan ID sinyal hanya ada di memori. Simpan keduanya ke disk sebelum membuat runner live, agar restart tidak menghapus kunci rugi harian.
