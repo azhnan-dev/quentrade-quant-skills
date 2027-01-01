@@ -49,7 +49,8 @@ fn on_bar(ctx: &mut StrategyCtx) {
     let exit_long_hit = ctx.is_long() > 0.0 && (st_dir < 0.0 || c <= sl);
     let exit_short_hit = ctx.is_short() > 0.0 && (st_dir > 0.0 || c >= sl);
 
-    if long_sig {
+    // Exit menang atas sinyal masuk yang searah dengan posisi.
+    if long_sig && !exit_long_hit {
         if ctx.is_short() > 0.0 {
             ctx.exit_short();
         }
@@ -58,7 +59,7 @@ fn on_bar(ctx: &mut StrategyCtx) {
             ctx.set("sl", c - risk);
             ctx.enter_long();
         }
-    } else if short_sig {
+    } else if short_sig && !exit_short_hit {
         if ctx.is_long() > 0.0 {
             ctx.exit_long();
         }

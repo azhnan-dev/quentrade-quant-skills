@@ -13,9 +13,7 @@ strategy(
     default_qty_value=95,
     commission_type=strategy.commission.percent,
     commission_value=0.05,
-    slippage=2,
-    timeframe="",
-    timeframe_gaps=true
+    slippage=2
 )
 
 fastLen  = input.int(21, "Fast EMA Length", minval=2)
@@ -71,15 +69,17 @@ bool bearX    = fastEma[1] >= slowEma[1] and fastEma < slowEma
 bool longSig  = ready and bullX and adxVal >= adxMin and volOk
 bool shortSig = ready and bearX and adxVal >= adxMin and volOk
 
+bool exitLongHit  = ready and strategy.position_size > 0 and (close <= slPrice or close >= tpPrice or fastEma < slowEma)
+bool exitShortHit = ready and strategy.position_size < 0 and (close >= slPrice or close <= tpPrice or fastEma > slowEma)
+
+// Exit di atas memakai stop dari bar sebelumnya; geseran stop bar ini baru berlaku di bar berikutnya.
 if strategy.position_size > 0 and not na(entryPx) and high >= entryPx + riskAmt
     slPrice := math.max(slPrice, entryPx)
 else if strategy.position_size < 0 and not na(entryPx) and low <= entryPx - riskAmt
     slPrice := math.min(slPrice, entryPx)
 
-bool exitLongHit  = ready and strategy.position_size > 0 and (close <= slPrice or close >= tpPrice or fastEma < slowEma)
-bool exitShortHit = ready and strategy.position_size < 0 and (close >= slPrice or close <= tpPrice or fastEma > slowEma)
-
-if longSig
+// Exit menang atas sinyal masuk yang searah dengan posisi.
+if longSig and not exitLongHit
     if strategy.position_size < 0
         strategy.close("S")
         entryPx := na
@@ -95,7 +95,7 @@ if longSig
         tpPrice := close + tpR * risk
         strategy.entry("L", strategy.long)
         alert(f_qt_msg("entry_long", "buy", "L", true), alert.freq_once_per_bar_close)
-else if shortSig
+else if shortSig and not exitShortHit
     if strategy.position_size > 0
         strategy.close("L")
         entryPx := na

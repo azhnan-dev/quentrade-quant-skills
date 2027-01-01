@@ -36,6 +36,10 @@ fn on_bar(ctx: &mut StrategyCtx) {
     let mut sl = ctx.get("sl", 0.0);
     let tp = ctx.get("tp", 0.0);
 
+    let exit_long_hit = ctx.is_long() > 0.0 && (c <= sl || c >= tp || fast_ema < slow_ema);
+    let exit_short_hit = ctx.is_short() > 0.0 && (c >= sl || c <= tp || fast_ema > slow_ema);
+
+    // Exit di atas memakai stop dari bar sebelumnya; geseran stop bar ini baru berlaku di bar berikutnya.
     if ctx.is_long() > 0.0 && entry_px > 0.0 && ctx.high() >= entry_px + risk_amt {
         if entry_px > sl {
             sl = entry_px;
@@ -48,10 +52,8 @@ fn on_bar(ctx: &mut StrategyCtx) {
         }
     }
 
-    let exit_long_hit = ctx.is_long() > 0.0 && (c <= sl || c >= tp || fast_ema < slow_ema);
-    let exit_short_hit = ctx.is_short() > 0.0 && (c >= sl || c <= tp || fast_ema > slow_ema);
-
-    if long_sig {
+    // Exit menang atas sinyal masuk yang searah dengan posisi.
+    if long_sig && !exit_long_hit {
         if ctx.is_short() > 0.0 {
             ctx.exit_short();
         }
@@ -63,7 +65,7 @@ fn on_bar(ctx: &mut StrategyCtx) {
             ctx.set("tp", c + TP_R * risk);
             ctx.enter_long();
         }
-    } else if short_sig {
+    } else if short_sig && !exit_short_hit {
         if ctx.is_long() > 0.0 {
             ctx.exit_long();
         }
