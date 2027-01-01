@@ -54,7 +54,7 @@ flowchart LR
 | [**`quentrade-quant-rust`**](./packages/quentrade-quant-rust) | `fn on_bar(ctx)` | Native Rust DSL (`55+ ctx.*`, `pnl_pct`, `set`/`get`), order flow, risk gate, `quant-core` |
 | [**`quentrade-quant-python`**](./packages/quentrade-quant-python) | `def on_bar(ctx)` | Python 3.11 AST (`55+ ctx.*`), `orderflow.py`, `quant_research.py`, `derivatives_feed.py`, klien webhook |
 | [**`quentrade-quant-pine-script`**](./packages/quentrade-quant-pine-script) | `//@version=6` | Strategi non-repaint (`barstate.isconfirmed`), filter HTF & delta proxy, alert webhook `f_qt_msg` |
-| [**`quentrade-quant-backtesting`**](./packages/quentrade-quant-backtesting) | Walk-Forward | Simulator konservatif (`engine.py`), PSR, DSR, Sortino, Calmar, Quarter-Kelly, bootstrap (`validate.py`) |
+| [**`quentrade-quant-backtesting`**](./packages/quentrade-quant-backtesting) | Walk-Forward | Backtest strategi satu perintah dengan funding & likuidasi (`backtest.py`), simulator konservatif (`engine.py`), PSR, DSR, Sortino, Calmar, Quarter-Kelly, bootstrap (`validate.py`) |
 
 Seluruh koleksi contoh terindeks otomatis:
 

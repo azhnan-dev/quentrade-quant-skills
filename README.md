@@ -54,7 +54,7 @@ flowchart LR
 | [**`quentrade-quant-rust`**](./packages/quentrade-quant-rust) | `fn on_bar(ctx)` | Native Rust DSL (`55+ ctx.*`, `pnl_pct`, `set`/`get`), order flow, risk gate, `quant-core` |
 | [**`quentrade-quant-python`**](./packages/quentrade-quant-python) | `def on_bar(ctx)` | Python 3.11 AST (`55+ ctx.*`), `orderflow.py`, `quant_research.py`, `derivatives_feed.py`, webhook client |
 | [**`quentrade-quant-pine-script`**](./packages/quentrade-quant-pine-script) | `//@version=6` | Non-repainting strategies (`barstate.isconfirmed`), HTF delta proxy, `f_qt_msg` webhook alerts |
-| [**`quentrade-quant-backtesting`**](./packages/quentrade-quant-backtesting) | Walk-Forward | Conservative simulator (`engine.py`), PSR, DSR, Sortino, Calmar, Quarter-Kelly, bootstrap (`validate.py`) |
+| [**`quentrade-quant-backtesting`**](./packages/quentrade-quant-backtesting) | Walk-Forward | One-command strategy backtest with funding & liquidation (`backtest.py`), conservative simulator (`engine.py`), PSR, DSR, Sortino, Calmar, Quarter-Kelly, bootstrap (`validate.py`) |
 
 All bundled examples and catalogs are indexed automatically:
 
