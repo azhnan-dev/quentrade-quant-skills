@@ -256,3 +256,15 @@ jobs:
             --notes-file "$NOTES_FILE" \
             --generate-notes
           rm -f "$NOTES_FILE"
+
+      - name: Sync updated skills to Quentrade AI Assistant
+        if: always() && (steps.publish.outputs.published_any == 'true' || github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        env:
+          QUENTRADE_SKILLS_SYNC_URL: ${{ vars.QUENTRADE_SKILLS_SYNC_URL || 'https://quentrade.com/api/v1/ai/skills/sync' }}
+          SKILLS_SYNC_SECRET: ${{ secrets.QUENTRADE_SKILLS_SYNC_SECRET }}
+        run: |
+          CURL_ARGS=(-fsS --max-time 20 -X POST "$QUENTRADE_SKILLS_SYNC_URL")
+          if [ -n "${SKILLS_SYNC_SECRET:-}" ]; then
+            CURL_ARGS+=(-H "X-Skills-Sync-Secret: ${SKILLS_SYNC_SECRET}")
+          fi
+          curl "${CURL_ARGS[@]}" || echo "::warning::Webhook sync ke Quentrade gagal (background sync tetap akan menyinkronkan otomatis)."
