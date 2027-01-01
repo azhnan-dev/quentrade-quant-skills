@@ -1,6 +1,8 @@
 # Quentrade Signal Bot Strategy — VWAP RSI Mean Reversion (Multi-Indicator + Risk Management)
 # Compatible with Quentrade Signal Bot IDE (?view=Signal+Bot) Python 3.11 AST Sandbox.
 
+import math
+
 CHOP_LEN = 14
 CHOP_MIN = 45.0
 VWAP_LEN = 24
@@ -55,14 +57,15 @@ def on_bar(ctx):
     exit_long_hit = ctx.is_long() and (c >= vw or c <= sl or held >= MAX_BARS)
     exit_short_hit = ctx.is_short() and (c <= vw or c >= sl or held >= MAX_BARS)
 
-    if long_sig:
+    # Exit menang atas sinyal masuk yang searah dengan posisi.
+    if long_sig and not exit_long_hit:
         if ctx.is_short():
             ctx.exit_short()
         if not ctx.is_long():
             risk = max(SL_MULT * atr_val, c * 0.002)
             ctx.set("sl", c - risk)
             ctx.enter_long()
-    elif short_sig:
+    elif short_sig and not exit_short_hit:
         if ctx.is_long():
             ctx.exit_long()
         if not ctx.is_short():

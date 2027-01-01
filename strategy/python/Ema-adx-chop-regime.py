@@ -36,6 +36,10 @@ def on_bar(ctx):
     sl = ctx.get("sl", 0.0)
     tp = ctx.get("tp", 0.0)
 
+    exit_long_hit = ctx.is_long() and (c <= sl or c >= tp or fast_ema < slow_ema)
+    exit_short_hit = ctx.is_short() and (c >= sl or c <= tp or fast_ema > slow_ema)
+
+    # Exit di atas memakai stop dari bar sebelumnya; geseran stop bar ini baru berlaku di bar berikutnya.
     if ctx.is_long() and entry_px > 0.0 and ctx.high() >= entry_px + risk_amt:
         if entry_px > sl:
             sl = entry_px
@@ -45,10 +49,8 @@ def on_bar(ctx):
             sl = entry_px
             ctx.set("sl", sl)
 
-    exit_long_hit = ctx.is_long() and (c <= sl or c >= tp or fast_ema < slow_ema)
-    exit_short_hit = ctx.is_short() and (c >= sl or c <= tp or fast_ema > slow_ema)
-
-    if long_sig:
+    # Exit menang atas sinyal masuk yang searah dengan posisi.
+    if long_sig and not exit_long_hit:
         if ctx.is_short():
             ctx.exit_short()
         if not ctx.is_long():
@@ -58,7 +60,7 @@ def on_bar(ctx):
             ctx.set("sl", c - risk)
             ctx.set("tp", c + TP_R * risk)
             ctx.enter_long()
-    elif short_sig:
+    elif short_sig and not exit_short_hit:
         if ctx.is_long():
             ctx.exit_long()
         if not ctx.is_short():

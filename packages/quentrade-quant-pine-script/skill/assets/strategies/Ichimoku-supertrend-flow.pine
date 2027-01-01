@@ -13,9 +13,7 @@ strategy(
     default_qty_value=95,
     commission_type=strategy.commission.percent,
     commission_value=0.05,
-    slippage=2,
-    timeframe="",
-    timeframe_gaps=true
+    slippage=2
 )
 
 tenkanLen  = input.int(9, "Tenkan Length", minval=1)
@@ -64,7 +62,7 @@ cloudBot  = math.min(spanA, spanB)
 
 [stVal, tvStDir] = ta.supertrend(stMult, stPeriod)
 bool stBull      = tvStDir < 0
-bool prevStBull  = nz(stBull[1], stBull)
+bool prevStBull  = stBull[1]
 mfiVal           = ta.mfi(hlc3, mfiLen)
 atrVal           = ta.atr(atrLen)
 
@@ -84,7 +82,8 @@ bool shortSig = ready and close < cloudBot and not stBull and mfiVal < mfiBear a
 bool exitLongHit  = ready and strategy.position_size > 0 and (not stBull or close <= slPrice)
 bool exitShortHit = ready and strategy.position_size < 0 and (stBull or close >= slPrice)
 
-if longSig
+// Exit menang atas sinyal masuk yang searah dengan posisi.
+if longSig and not exitLongHit
     if strategy.position_size < 0
         strategy.close("S")
         slPrice := na
@@ -93,7 +92,7 @@ if longSig
         slPrice := close - math.max(slMult * atrVal, close * 0.002)
         strategy.entry("L", strategy.long)
         alert(f_qt_msg("entry_long", "buy", "L", true), alert.freq_once_per_bar_close)
-else if shortSig
+else if shortSig and not exitShortHit
     if strategy.position_size > 0
         strategy.close("L")
         slPrice := na

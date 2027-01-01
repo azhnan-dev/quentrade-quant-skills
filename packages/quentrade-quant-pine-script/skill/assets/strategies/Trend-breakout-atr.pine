@@ -13,9 +13,7 @@ strategy(
     default_qty_value=95,
     commission_type=strategy.commission.percent,
     commission_value=0.05,
-    slippage=2,
-    timeframe="",
-    timeframe_gaps=true
+    slippage=2
 )
 
 adxLen     = input.int(14, "ADX / DI Length", minval=2)
@@ -69,6 +67,10 @@ bool ready    = barstate.isconfirmed and bar_index >= donchLen + adxLen + 2 and 
 bool longSig  = ready and adxVal >= adxMin and plusDI > minusDI and close > donchHi and cmfVal > cmfThresh
 bool shortSig = ready and adxVal >= adxMin and minusDI > plusDI and close < donchLo and cmfVal < -cmfThresh
 
+bool exitLongHit  = ready and strategy.position_size > 0 and (close <= longTrail or close >= longTP)
+bool exitShortHit = ready and strategy.position_size < 0 and (close >= shortTrail or close <= shortTP)
+
+// Exit di atas memakai stop dari bar sebelumnya; geseran stop bar ini baru berlaku di bar berikutnya.
 if strategy.position_size > 0
     longTrail := math.max(nz(longTrail, high - trailMult * atrVal), high - trailMult * atrVal)
     plotTrail = longTrail
@@ -77,10 +79,8 @@ else if strategy.position_size < 0
 
 plot(strategy.position_size > 0 ? longTrail : strategy.position_size < 0 ? shortTrail : na, "ATR Trail Stop", color=#FF6D00, style=plot.style_linebr)
 
-bool exitLongHit  = ready and strategy.position_size > 0 and (close <= longTrail or close >= longTP)
-bool exitShortHit = ready and strategy.position_size < 0 and (close >= shortTrail or close <= shortTP)
-
-if longSig
+// Exit menang atas sinyal masuk yang searah dengan posisi.
+if longSig and not exitLongHit
     if strategy.position_size < 0
         strategy.close("S")
         shortTrail := na
@@ -92,7 +92,7 @@ if longSig
         longTP    := close + tpR * risk
         strategy.entry("L", strategy.long)
         alert(f_qt_msg("entry_long", "buy", "L", true), alert.freq_once_per_bar_close)
-else if shortSig
+else if shortSig and not exitShortHit
     if strategy.position_size > 0
         strategy.close("L")
         longTrail := na

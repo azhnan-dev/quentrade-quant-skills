@@ -40,6 +40,18 @@ def on_bar(ctx):
     atr_val = ctx.atr(ATR_LEN)
     c = ctx.close()
 
+    long_sig = adx_val >= ADX_MIN and pdi > mdi and c > donch_hi and cmf_val > CMF_THRESH
+    short_sig = adx_val >= ADX_MIN and mdi > pdi and c < donch_lo and cmf_val < -CMF_THRESH
+
+    l_trail = ctx.get("l_trail", 0.0)
+    l_tp = ctx.get("l_tp", 1e18)
+    s_trail = ctx.get("s_trail", 1e18)
+    s_tp = ctx.get("s_tp", 0.0)
+
+    exit_long_hit = ctx.is_long() and (c <= l_trail or c >= l_tp)
+    exit_short_hit = ctx.is_short() and (c >= s_trail or c <= s_tp)
+
+    # Exit di atas memakai stop dari bar sebelumnya; geseran stop bar ini baru berlaku di bar berikutnya.
     if ctx.is_long():
         cur_trail = ctx.get("l_trail", 0.0)
         cand = ctx.high() - TRAIL_MULT * atr_val
@@ -53,18 +65,8 @@ def on_bar(ctx):
             cur_trail = cand
             ctx.set("s_trail", cur_trail)
 
-    long_sig = adx_val >= ADX_MIN and pdi > mdi and c > donch_hi and cmf_val > CMF_THRESH
-    short_sig = adx_val >= ADX_MIN and mdi > pdi and c < donch_lo and cmf_val < -CMF_THRESH
-
-    l_trail = ctx.get("l_trail", 0.0)
-    l_tp = ctx.get("l_tp", 1e18)
-    s_trail = ctx.get("s_trail", 1e18)
-    s_tp = ctx.get("s_tp", 0.0)
-
-    exit_long_hit = ctx.is_long() and (c <= l_trail or c >= l_tp)
-    exit_short_hit = ctx.is_short() and (c >= s_trail or c <= s_tp)
-
-    if long_sig:
+    # Exit menang atas sinyal masuk yang searah dengan posisi.
+    if long_sig and not exit_long_hit:
         if ctx.is_short():
             ctx.exit_short()
         if not ctx.is_long():
@@ -72,7 +74,7 @@ def on_bar(ctx):
             ctx.set("l_trail", c - risk)
             ctx.set("l_tp", c + TP_R * risk)
             ctx.enter_long()
-    elif short_sig:
+    elif short_sig and not exit_short_hit:
         if ctx.is_long():
             ctx.exit_long()
         if not ctx.is_short():

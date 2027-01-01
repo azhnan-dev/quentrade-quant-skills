@@ -43,7 +43,8 @@ def on_bar(ctx):
     exit_long_hit = ctx.is_long() and (c <= sl or c >= tp or (hist < 0.0 and hist < prev_hist))
     exit_short_hit = ctx.is_short() and (c >= sl or c <= tp or (hist > 0.0 and hist > prev_hist))
 
-    if long_sig:
+    # Exit menang atas sinyal masuk yang searah dengan posisi.
+    if long_sig and not exit_long_hit:
         if ctx.is_short():
             ctx.exit_short()
         if not ctx.is_long():
@@ -51,7 +52,7 @@ def on_bar(ctx):
             ctx.set("sl", c - risk)
             ctx.set("tp", c + TP_R * risk)
             ctx.enter_long()
-    elif short_sig:
+    elif short_sig and not exit_short_hit:
         if ctx.is_long():
             ctx.exit_long()
         if not ctx.is_short():

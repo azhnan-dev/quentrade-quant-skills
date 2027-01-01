@@ -43,6 +43,18 @@ fn on_bar(ctx: &mut StrategyCtx) {
     let atr_val = ctx.atr(ATR_LEN);
     let c = ctx.close();
 
+    let long_sig = adx_val >= ADX_MIN && pdi > mdi && c > donch_hi && cmf_val > CMF_THRESH;
+    let short_sig = adx_val >= ADX_MIN && mdi > pdi && c < donch_lo && cmf_val < -CMF_THRESH;
+
+    let l_trail = ctx.get("l_trail", 0.0);
+    let l_tp = ctx.get("l_tp", 1e18);
+    let s_trail = ctx.get("s_trail", 1e18);
+    let s_tp = ctx.get("s_tp", 0.0);
+
+    let exit_long_hit = ctx.is_long() > 0.0 && (c <= l_trail || c >= l_tp);
+    let exit_short_hit = ctx.is_short() > 0.0 && (c >= s_trail || c <= s_tp);
+
+    // Exit di atas memakai stop dari bar sebelumnya; geseran stop bar ini baru berlaku di bar berikutnya.
     if ctx.is_long() > 0.0 {
         let cur_trail = ctx.get("l_trail", 0.0);
         let cand = ctx.high() - TRAIL_MULT * atr_val;
@@ -57,18 +69,8 @@ fn on_bar(ctx: &mut StrategyCtx) {
         }
     }
 
-    let long_sig = adx_val >= ADX_MIN && pdi > mdi && c > donch_hi && cmf_val > CMF_THRESH;
-    let short_sig = adx_val >= ADX_MIN && mdi > pdi && c < donch_lo && cmf_val < -CMF_THRESH;
-
-    let l_trail = ctx.get("l_trail", 0.0);
-    let l_tp = ctx.get("l_tp", 1e18);
-    let s_trail = ctx.get("s_trail", 1e18);
-    let s_tp = ctx.get("s_tp", 0.0);
-
-    let exit_long_hit = ctx.is_long() > 0.0 && (c <= l_trail || c >= l_tp);
-    let exit_short_hit = ctx.is_short() > 0.0 && (c >= s_trail || c <= s_tp);
-
-    if long_sig {
+    // Exit menang atas sinyal masuk yang searah dengan posisi.
+    if long_sig && !exit_long_hit {
         if ctx.is_short() > 0.0 {
             ctx.exit_short();
         }
@@ -78,7 +80,7 @@ fn on_bar(ctx: &mut StrategyCtx) {
             ctx.set("l_tp", c + TP_R * risk);
             ctx.enter_long();
         }
-    } else if short_sig {
+    } else if short_sig && !exit_short_hit {
         if ctx.is_long() > 0.0 {
             ctx.exit_long();
         }

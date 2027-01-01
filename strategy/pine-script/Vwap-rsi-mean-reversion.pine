@@ -13,9 +13,7 @@ strategy(
     default_qty_value=95,
     commission_type=strategy.commission.percent,
     commission_value=0.05,
-    slippage=2,
-    timeframe="",
-    timeframe_gaps=true
+    slippage=2
 )
 
 chopLen    = input.int(14, "Choppiness Length", minval=2)
@@ -79,7 +77,8 @@ int barsHeld = na(entryBar) ? 0 : bar_index - entryBar
 bool exitLongHit  = ready and strategy.position_size > 0 and (close >= vw or close <= slPrice or barsHeld >= maxBars)
 bool exitShortHit = ready and strategy.position_size < 0 and (close <= vw or close >= slPrice or barsHeld >= maxBars)
 
-if longSig
+// Exit menang atas sinyal masuk yang searah dengan posisi.
+if longSig and not exitLongHit
     if strategy.position_size < 0
         strategy.close("S")
         slPrice  := na
@@ -91,7 +90,7 @@ if longSig
         entryBar := bar_index
         strategy.entry("L", strategy.long)
         alert(f_qt_msg("entry_long", "buy", "L", true), alert.freq_once_per_bar_close)
-else if shortSig
+else if shortSig and not exitShortHit
     if strategy.position_size > 0
         strategy.close("L")
         slPrice  := na
