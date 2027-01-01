@@ -24,5 +24,6 @@
 * **Filter starvation & distorsi warm-up**: jika warm-up panjang (`>= 50`–`60` bar) diuji pada jendela pendek (`7d` `1h` = 168 bar) atau strategi menumpuk 6–8 filter `AND` ketat pada bar yang sama, jumlah trade turun drastis (`< 30`–`100`) sehingga metrik seperti winrate 75% atau Profit Factor > 5 tidak bermakna statistik.
 * Survivorship: hanya menguji koin yang masih hidup.
 * Data book tidak bisa direkonstruksi dari candle.
-* Futures tanpa funding dan likuidasi terlihat lebih baik dari kenyataan. `engine.py` tidak memodelkan keduanya; tambahkan sebelum menyimpulkan.
+* Futures tanpa funding dan likuidasi terlihat lebih baik dari kenyataan. `engine.run` tidak memodelkan keduanya; `engine.run_strategy` dan `backtest.py` memodelkannya.
+* Batas `engine.run_strategy`: satu pair, margin isolated, satu `--mmr` tetap (bukan tier bursa), slippage tetap, tanpa batas likuiditas. Stop yang dicek strategi di close baru terisi di open berikutnya. Periksa `data_warnings` di `summary.json`.
 * Membandingkan dengan TradingView: samakan sumber data, warm-up indikator, urutan fill, fee dan slippage. Kecocokan 1:1 harus dibuktikan dengan membandingkan daftar trade, bukan diklaim.
