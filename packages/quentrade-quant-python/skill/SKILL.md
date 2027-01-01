@@ -50,6 +50,7 @@ Membangun strategi Python untuk **Quentrade Signal Bot IDE (`?view=Signal+Bot`)*
 | scripts/quant_research.py | OLS spread z-score, OU half-life, carry APR, volatility targeting, RiskGuard |
 | scripts/derivatives_feed.py | pengumpul data publik funding rate & snapshot L2 order book |
 | scripts/quentrade_client.py | mengirim sinyal webhook (dry-run default) |
+| scripts/risk_runner.py | dry-run strategi `on_bar(ctx)` dengan batas rugi harian, drawdown, dan data basi (selalu tanpa order nyata) |
 
 ## Alur kerja
 
