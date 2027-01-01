@@ -57,6 +57,12 @@ K8 memakai return harian, bukan per trade, karena posisi di lima pair bergerak b
 - Lima pair ini dipilih dari koin yang masih besar hari ini (survivorship bias).
 - Slippage adalah asumsi, bukan hasil pengukuran order book.
 
+## Rincian yang dikunci sebelum uji penuh
+
+- N untuk K8 = 92: 40 konfigurasi dasar (5 strategi x 2 versi x 2 timeframe x 2 slippage) + 52 parameter tetangga.
+- Posisi yang masih terbuka di akhir data dibuang, sama seperti trade yang menyeberangi batas periode.
+- Simulator: commit e5f1cb3 (PR 3). Strategi `perbaikan`: commit 7aac679 (PR 2).
+
 ## Penyimpangan
 
 Belum ada.
