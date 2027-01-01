@@ -1,0 +1,162 @@
+{
+  "Ema-adx-chop-regime": {
+    "verdict": "GAGAL",
+    "criteria": {
+      "K1": false,
+      "K2": false,
+      "K3": false,
+      "K4": true,
+      "K5": false,
+      "K6": false,
+      "K7": null,
+      "K8": false
+    },
+    "is_trades": 576,
+    "is_exp": -0.0004847572635085468,
+    "oos_trades": 253,
+    "oos_exp": -0.0014795268630617112,
+    "oos_exp_slip2x": -0.0018785999131650888,
+    "oos_winrate": 0.22529644268774704,
+    "wf_positive_share": 0.45,
+    "pair_exp": {
+      "BTCUSDT": -0.0028374116960580937,
+      "ETHUSDT": -0.0005158889710358958,
+      "SOLUSDT": 0.0037715879871854986,
+      "BNBUSDT": -0.0021162268061353713,
+      "XRPUSDT": -0.005656465413048176
+    },
+    "neighbor_positive_share": null,
+    "neighbor_exp": {},
+    "deflated_sharpe_daily": 0.000513341185531091,
+    "oos_mdd_daily": 0.14400993313851995,
+    "trials": 92
+  },
+  "Ichimoku-supertrend-flow": {
+    "verdict": "GAGAL",
+    "criteria": {
+      "K1": true,
+      "K2": false,
+      "K3": false,
+      "K4": true,
+      "K5": false,
+      "K6": false,
+      "K7": null,
+      "K8": false
+    },
+    "is_trades": 3120,
+    "is_exp": 0.0007750824959551603,
+    "oos_trades": 1641,
+    "oos_exp": -0.0008569082928880113,
+    "oos_exp_slip2x": -0.0012568601306164726,
+    "oos_winrate": 0.3266301035953687,
+    "wf_positive_share": 0.4,
+    "pair_exp": {
+      "BTCUSDT": -0.0016281486351106453,
+      "ETHUSDT": 0.0001055092213165517,
+      "SOLUSDT": -0.001309765464407135,
+      "BNBUSDT": -0.0008158567681679654,
+      "XRPUSDT": -0.0005816787558605211
+    },
+    "neighbor_positive_share": null,
+    "neighbor_exp": {},
+    "deflated_sharpe_daily": 0.0017327692937729178,
+    "oos_mdd_daily": 0.4972280644131636,
+    "trials": 92
+  },
+  "Trend-breakout-atr": {
+    "verdict": "GAGAL",
+    "criteria": {
+      "K1": false,
+      "K2": false,
+      "K3": false,
+      "K4": true,
+      "K5": false,
+      "K6": false,
+      "K7": null,
+      "K8": false
+    },
+    "is_trades": 3763,
+    "is_exp": -0.0030408009482688165,
+    "oos_trades": 1917,
+    "oos_exp": -0.00028019163026574487,
+    "oos_exp_slip2x": -0.0006799732348623769,
+    "oos_winrate": 0.36619718309859156,
+    "wf_positive_share": 0.25,
+    "pair_exp": {
+      "BTCUSDT": -0.0011279178681644333,
+      "ETHUSDT": -0.0008272425176113834,
+      "SOLUSDT": -0.0005233627372656983,
+      "BNBUSDT": 0.0002690630639691319,
+      "XRPUSDT": 0.0009030422655225234
+    },
+    "neighbor_positive_share": null,
+    "neighbor_exp": {},
+    "deflated_sharpe_daily": 0.002510312614875998,
+    "oos_mdd_daily": 0.3474814471199036,
+    "trials": 92
+  },
+  "Volatility-squeeze-momentum": {
+    "verdict": "GAGAL",
+    "criteria": {
+      "K1": true,
+      "K2": true,
+      "K3": false,
+      "K4": true,
+      "K5": false,
+      "K6": false,
+      "K7": null,
+      "K8": false
+    },
+    "is_trades": 3544,
+    "is_exp": 0.0002534141514831709,
+    "oos_trades": 1612,
+    "oos_exp": 0.00012742100780903812,
+    "oos_exp_slip2x": -0.0002721201327810334,
+    "oos_winrate": 0.36786600496277916,
+    "wf_positive_share": 0.5,
+    "pair_exp": {
+      "BTCUSDT": -0.001008088481015571,
+      "ETHUSDT": -0.0004320367547891315,
+      "SOLUSDT": 0.001636131432450908,
+      "BNBUSDT": -0.0002791619443361,
+      "XRPUSDT": 0.0007109680416607317
+    },
+    "neighbor_positive_share": null,
+    "neighbor_exp": {},
+    "deflated_sharpe_daily": 0.009826822353768305,
+    "oos_mdd_daily": 0.16888489416817576,
+    "trials": 92
+  },
+  "Vwap-rsi-mean-reversion": {
+    "verdict": "GAGAL",
+    "criteria": {
+      "K1": false,
+      "K2": false,
+      "K3": false,
+      "K4": true,
+      "K5": false,
+      "K6": false,
+      "K7": null,
+      "K8": false
+    },
+    "is_trades": 2638,
+    "is_exp": -0.0002507270700689394,
+    "oos_trades": 1351,
+    "oos_exp": -0.0014114710693964377,
+    "oos_exp_slip2x": -0.001811301614982959,
+    "oos_winrate": 0.6099185788304959,
+    "wf_positive_share": 0.2,
+    "pair_exp": {
+      "BTCUSDT": -0.0012657081413473762,
+      "ETHUSDT": -0.0014332542284813136,
+      "SOLUSDT": -0.0004697110610158247,
+      "BNBUSDT": -0.0020730516867999435,
+      "XRPUSDT": -0.001984571706457527
+    },
+    "neighbor_positive_share": null,
+    "neighbor_exp": {},
+    "deflated_sharpe_daily": 1.364232820599831e-07,
+    "oos_mdd_daily": 0.32704674044881576,
+    "trials": 92
+  }
+}
